@@ -1,0 +1,10 @@
+[build]
+  command = "node scripts/build.cjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Preserve the explicit .html URLs used in canonical metadata and the sitemap.
+[build.processing.html]
+  pretty_urls = false

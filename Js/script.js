@@ -15,25 +15,46 @@ document.querySelectorAll('#year').forEach(el => el.textContent = new Date().get
 const navLinks = document.getElementById("navLinks");
 
 function toggleMenu() {
-    navLinks?.classList.toggle("open");
+    setMenu(!navLinks?.classList.contains("open"));
 }
+
+const menuButton = document.querySelector('.hamburger');
+function setMenu(open) {
+  navLinks?.classList.toggle('open', open);
+  menuButton?.setAttribute('aria-expanded', String(open));
+  menuButton?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+}
+menuButton?.addEventListener('click', toggleMenu);
+const servicesButton = document.querySelector('.services-toggle');
+servicesButton?.addEventListener('click', () => {
+  const open = servicesButton.getAttribute('aria-expanded') !== 'true';
+  servicesButton.setAttribute('aria-expanded', String(open));
+  servicesButton.closest('.nav-dropdown').classList.toggle('is-open', open);
+});
+const currentPage = location.pathname.split('/').pop() || 'index.html';
+document.querySelectorAll('.nav-links a').forEach(link => {
+  if (link.getAttribute('href') === currentPage) link.setAttribute('aria-current', 'page');
+});
 
 document.querySelectorAll("#navLinks a").forEach((link) => {
   link.addEventListener("click", () => {
-    navLinks?.classList.remove("open");
+    setMenu(false);
   });
 });
 
 document.addEventListener("click", (event) => {
   const navbar = document.querySelector(".navbar");
-  if (!navLinks?.classList.contains("open") || !navbar) return;
-  if (navbar.contains(event.target)) return;
-  navLinks.classList.remove("open");
+  if (navbar?.contains(event.target)) return;
+  setMenu(false);
+  servicesButton?.setAttribute('aria-expanded', 'false');
+  servicesButton?.closest('.nav-dropdown').classList.remove('is-open');
 });
 
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    navLinks?.classList.remove("open");
+    if (navLinks?.classList.contains('open')) { setMenu(false); menuButton?.focus(); }
+    servicesButton?.closest('.nav-dropdown').classList.remove('is-open');
+    servicesButton?.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -78,6 +99,8 @@ function preloadGalleryImages(urls) {
 
 let current = [];
 let idx = 0;
+let galleryTrigger;
+let previousOverflow = '';
 
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lightbox-img');
@@ -91,12 +114,15 @@ function openGallery(key){
   if (!current.length || !lb || !lbImg) return;
   preloadGalleryImages(current);
   idx = 0;
+  galleryTrigger = document.activeElement;
+  previousOverflow = document.documentElement.style.overflow;
   lbImg.src = current[idx];
   lbImg.alt = `Project photo ${idx + 1} of ${current.length}`;
   lbCap.textContent = `${idx+1} / ${current.length}`;
   lb.classList.add('open');
   lb.setAttribute('aria-hidden', 'false');
   document.documentElement.style.overflow = 'hidden';
+  lbClose?.focus();
 }
 
 function nextImg(){
@@ -116,7 +142,8 @@ function prevImg(){
 function closeLB(){
   lb.classList.remove('open');
   lb.setAttribute('aria-hidden', 'true');
-  document.documentElement.style.overflow = '';
+  document.documentElement.style.overflow = previousOverflow;
+  galleryTrigger?.focus();
 }
 
 document.querySelectorAll('.gallery-card').forEach(btn=>{
@@ -138,6 +165,12 @@ lb?.addEventListener('click', e => {
 
 window.addEventListener('keydown', e=>{
   if(!lb?.classList.contains('open')) return;
+  if(e.key === 'Tab') {
+    const buttons = [...lb.querySelectorAll('button')];
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if(e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
   if(e.key === 'Escape') closeLB();
   if(e.key === 'ArrowRight') nextImg();
   if(e.key === 'ArrowLeft') prevImg();
@@ -150,6 +183,12 @@ window.addEventListener("load", () => {
 // Disable past dates in Contact Form date picker
 const dateInput = document.getElementById("start");
 if (dateInput) {
-    const today = new Date().toISOString().split("T")[0];
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     dateInput.setAttribute("min", today);
 }
+
+// Preserve the visitor's context when arriving from a construction team link.
+const serviceSelect = document.getElementById('projectType');
+const requestedService = new URLSearchParams(location.search).get('service');
+if (serviceSelect && ['site', 'team'].includes(requestedService)) serviceSelect.value = requestedService;

@@ -1,54 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/</loc>
-    <priority>1.0</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/ourwork.html</loc>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/contact.html</loc>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/kitchen-renovation-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/bathroom-renovation-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/tiling-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/flooring-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/painting-decorating-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/house-extensions-dublin.html</loc>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://vitaliemaintenance.ie/renovation-advice-dublin.html</loc>
-    <priority>0.7</priority>
-  </url>
-
+  <url><loc>https://vitaliemaintenance.ie/areas-we-cover.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/bathroom-renovation-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/bennetstown-dunboyne.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/construction-site-painting-tiling-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/contact.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/flooring-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/house-extensions-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/kitchen-renovation-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/ourwork.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/painting-decorating-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/renovation-advice-dublin.html</loc></url>
+  <url><loc>https://vitaliemaintenance.ie/tiling-dublin.html</loc></url>
 </urlset>

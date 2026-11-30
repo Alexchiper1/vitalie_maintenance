@@ -18,6 +18,13 @@ node --check Js/script.js
 git diff --check
 ```
 
+Before publishing:
+
+```powershell
+node scripts/build.cjs
+node scripts/check_publish.cjs
+```
+
 The validator checks HTML structure, internal links and fragments, local assets, form labels, unique titles and descriptions, canonical URLs, JSON-LD and sitemap coverage. It does not submit the contact form or verify third-party account access.
 
 ## Verification on 30 November 2026
@@ -47,6 +54,30 @@ The owner confirmed that Netlify hosts the domain. `netlify.toml` builds with `n
 The project is connected in Netlify to `Alexchiper1/vitalie_maintenance` on GitHub. Publishing the updated source to the configured production branch allows Netlify to build the website from this configuration. Confirm the resulting deployment in Netlify; a successful Git push alone does not establish that production publication succeeded.
 
 After deployment, verify that canonical URLs return successfully and that the host does not redirect `.html` URLs to a different preferred URL. If the host uses extensionless URLs, update canonicals, structured data and sitemap together. Check HTTPS, www/non-www and HTTP redirects on the host; these cannot be enforced by HTML alone.
+
+## Google and AI search work, 30 November 2026
+
+The owner confirmed that Google Business Profile and Search Console already exist, and that the Bennetstown project was painting work. No quantities or dates were supplied, so these are not invented in the case study.
+
+- Added a dedicated home renovation page and an About page with readable business identity, services, contact details and hours.
+- Replaced the generic homepage and contractor H1 headings with descriptive service and location headings. Added internal links to the renovation, company and painting project pages.
+- Added the existing contact hours to business structured data and primary visible project images to the sitemap. The sitemap now covers 15 indexable pages; privacy and thank-you pages remain excluded.
+- The build generates permanent redirects from extensionless and trailing-slash variants to `.html` canonical URLs, and from `/index.html` to `/`. Internal home links use `/`.
+- Explicit robots rules allow OAI-SearchBot, PerplexityBot, Claude-SearchBot and Claude-User. These agents were already covered by the general allow rule; the named entries make the intended search/retrieval policy clear. They do not guarantee indexing or override Cloudflare enforcement.
+- The live site prepends Cloudflare-managed robots rules. At audit time, Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, Claude-SearchBot and Claude-User were not named in disallow groups; training and several other crawlers were blocked. Google-Extended was blocked, which is separate from Google Search crawling. Do not disable all bot protection or change training permissions merely to improve search eligibility. Review the relevant Cloudflare policy if a verified search crawler is being challenged.
+- Added an optional enquiry-source field to the contact form. No analytics or advertising script was installed. Enquiry data can show which channels generate leads without inventing traffic or conversion numbers.
+
+The public HTTP audit found working pages, sitemap and robots.txt; HTTP and www requests reached the preferred HTTPS non-www domain. Unknown paths returned a real 404. `/contact`, `/contact.html` and `/index.html` previously returned duplicate content with HTTP 200. Search-result snapshots still showed older page text; that does not establish Google's current index status. Search Console URL Inspection is required for that.
+
+### Next actions in existing accounts
+
+1. In Search Console, choose the property covering `https://vitaliemaintenance.ie/`. Open **Indexing → Sitemaps** and submit `https://vitaliemaintenance.ie/sitemap.xml`. Inspect the homepage, home renovation page, contractor page, painting page and Bennetstown page. Check Google's selected canonical and any exclusion reason before requesting indexing. Use the live test where appropriate. Submission is a discovery hint, not guaranteed indexing.
+2. Export **Performance → Search results** for the last 3 months, including queries and pages. Compare non-brand service searches, impressions, clicks and enquiries. Prioritise pages already getting relevant impressions; no ranking or search-volume estimates were invented in this audit.
+3. In Google Business Profile, confirm the actual business name, phone, website, hours, primary category, genuine additional services and service area. Use the service-area business setup if customers do not visit the business address. Add recent, authorised project photos and obtain honest customer reviews without incentives or review gating. Check the existing third-party directory listing labelled **Vital Maintenance**, which uses the business phone; correct it if it belongs to this business.
+4. Verify the same site in Bing Webmaster Tools (it can import a verified Search Console property), submit the sitemap and inspect key URLs. IndexNow can be considered after verification; do not invent verification tokens or keys.
+5. Review Search Console and actual enquiries after Google has recrawled. Keep a monthly record of organic enquiries, qualified leads, quotes sent, jobs won and revenue. Do not equate positions or social followers with clients.
+
+Google AI Overviews and AI Mode have no additional special markup or AI-text-file requirements beyond ordinary search eligibility: https://developers.google.com/search/docs/appearance/ai-features. Search crawler references: https://developers.openai.com/api/docs/bots, https://docs.perplexity.ai/docs/resources/perplexity-crawlers and https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler.
 
 ## Remaining work in business accounts
 

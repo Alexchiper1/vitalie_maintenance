@@ -74,7 +74,7 @@ for name,p in pages.items():
     for ref in p.refs:
         url = urlsplit(ref)
         if url.scheme or url.netloc: continue
-        dest = ROOT / (unquote(url.path).lstrip('/') or name)
+        dest = ROOT / ('index.html' if url.path == '/' else (unquote(url.path).lstrip('/') or name))
         require(dest.is_file(),f'Missing link or asset: {ref}')
         if url.fragment and dest.name in pages:
             require(unquote(url.fragment) in pages[dest.name].ids,f'Unknown fragment: {ref}')

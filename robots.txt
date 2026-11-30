@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
 
+# Search and user-directed retrieval agents. Hosting rules must also allow them.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 Sitemap: https://vitaliemaintenance.ie/sitemap.xml

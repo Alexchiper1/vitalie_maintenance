@@ -16,4 +16,11 @@ for (const name of fs.readdirSync(root)) {
 for (const directory of ['css', 'Js', 'images', 'data']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
 }
+// Redirect duplicate URL variants to the canonical URLs in page metadata.
+const redirects = ['/index.html / 301!', '/index / 301!', '/index/ / 301!'];
+for (const name of fs.readdirSync(root).filter(name => name.endsWith('.html') && name !== 'index.html')) {
+  const stem = name.slice(0, -5);
+  redirects.push(`/${stem} /${name} 301!`, `/${stem}/ /${name} 301!`);
+}
+fs.writeFileSync(path.join(output, '_redirects'), redirects.join('\n') + '\n');
 console.log('Netlify publish directory: ' + output);

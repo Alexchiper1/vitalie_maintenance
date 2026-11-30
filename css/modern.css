@@ -1685,6 +1685,22 @@ html {
   width: 240px;
   height: auto;
 }
+.home-hero h1 {
+  font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+}
+.renovation-link {
+  padding-bottom: 70px;
+}
+.project-proof {
+  padding-block: 25px;
+}
+.project-proof p {
+  margin: 0;
+  font-size: .9rem;
+}
+.contact-source {
+  margin-top: 20px;
+}
 .navbar .brand {
   padding: 10px 12px;
   background: var(--navy);

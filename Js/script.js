@@ -33,7 +33,7 @@ servicesButton?.addEventListener('click', () => {
 });
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav-links a').forEach(link => {
-  if (link.getAttribute('href') === currentPage) link.setAttribute('aria-current', 'page');
+  if (link.getAttribute('href') === currentPage || (currentPage === 'index.html' && link.getAttribute('href') === '/')) link.setAttribute('aria-current', 'page');
 });
 
 document.querySelectorAll("#navLinks a").forEach((link) => {
@@ -191,4 +191,4 @@ if (dateInput) {
 // Preserve the visitor's context when arriving from a construction team link.
 const serviceSelect = document.getElementById('projectType');
 const requestedService = new URLSearchParams(location.search).get('service');
-if (serviceSelect && ['site', 'team'].includes(requestedService)) serviceSelect.value = requestedService;
+if (serviceSelect && ['site', 'team', 'renovation'].includes(requestedService)) serviceSelect.value = requestedService;

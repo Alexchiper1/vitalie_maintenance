@@ -191,4 +191,4 @@ if (dateInput) {
 // Preserve the visitor's context when arriving from a construction team link.
 const serviceSelect = document.getElementById('projectType');
 const requestedService = new URLSearchParams(location.search).get('service');
-if (serviceSelect && ['site', 'team', 'renovation'].includes(requestedService)) serviceSelect.value = requestedService;
+if (serviceSelect && ['site', 'team', 'renovation', 'kitchen', 'tiling', 'extension'].includes(requestedService)) serviceSelect.value = requestedService;

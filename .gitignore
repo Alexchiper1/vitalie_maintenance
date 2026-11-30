@@ -2,3 +2,4 @@ dist/
 netlify-deploy.zip
 .netlify/
 preview-server*.log
+analysis/

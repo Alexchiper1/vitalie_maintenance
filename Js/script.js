@@ -79,7 +79,7 @@ if ('IntersectionObserver' in window){
 const galleries = {
   kitchen: ["images/Kitchen/IMG_2281.jpg", "images/Kitchen/IMG_5342.jpg", "images/Kitchen/IMG_5341.jpg"],
   bathroom: ["images/Bathroom/Bathroom.jpg","images/Bathroom/IMG_1855.jpg","images/Bathroom/IMG_2614.jpg","images/Bathroom/IMG_2615.jpg","images/Bathroom/IMG_2618.jpg","images/Bathroom/IMG_4015.jpg","images/Bathroom/IMG_4021.jpg", "images/Bathroom/IMG_5340.jpg"],
-  painting: ["images/Painting/Painting.jpg","images/Painting/IMG_0589.jpg"],
+  painting: ["images/Painting/PI1.jpeg","images/Painting/PI2.jpeg","images/Painting/Painting.jpg","images/Painting/IMG_0589.jpg"],
   flooring: ["images/Flooring/Flooring.jpg","images/Flooring/IMG_3410.jpg","images/Flooring/IMG_3414.jpg","images/Flooring/IMG_1139.jpg","images/Flooring/IMG_1140.jpg","images/Flooring/IMG_1141.jpg","images/Flooring/IMG_4602.jpg","images/Flooring/IMG_4408.jpg","images/Flooring/IMG_1697.jpg"],
   tiling: ["images/tiling/Tiling.jpg","images/tiling/tiling1.jpg","images/tiling/tiling2.jpg","images/tiling/tiling3.jpg","images/tiling/tiling4.jpg","images/tiling/tiling5.jpg","images/tiling/tiling6.jpg"],
   extensions: ["images/Conversions & Extensions/Conversion.jpg","images/Conversions & Extensions/conversion1.jpg","images/Conversions & Extensions/conversion2.jpg","images/Conversions & Extensions/conversion3.jpg","images/Conversions & Extensions/conversion4.jpg","images/Conversions & Extensions/conversion5.jpg","images/Conversions & Extensions/shed.jpg","images/Conversions & Extensions/shed1.jpg","images/Conversions & Extensions/shed2.jpg","images/Conversions & Extensions/shed3.jpg","images/Conversions & Extensions/shed4.jpg"]

@@ -1701,6 +1701,57 @@ html {
 .contact-source {
   margin-top: 20px;
 }
+/* Show the complete bathroom photo without enlarging its 499px source. */
+.hero-project {
+  width: 100%;
+  max-width: 499px;
+  justify-self: end;
+}
+.hero-project>img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 5px 5px 0 0;
+}
+.hero-project figcaption {
+  position: static;
+  margin: 0;
+  border: 1px solid #dce3d7;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  background: #fff;
+}
+.form button:disabled {
+  opacity: .75;
+  cursor: wait;
+  transform: none;
+}
+.quote-status {
+  margin-top: 20px;
+  padding: 15px 18px;
+  border-left: 3px solid #74892d;
+  background: #edf2e3;
+  color: var(--navy);
+  font-size: .9rem;
+}
+.quote-status[data-state="error"] {
+  border-color: #a24727;
+  background: #fff2e9;
+}
+.quote-alternatives {
+  margin-top: 18px;
+}
+.quote-alternatives .cta {
+  margin-top: 12px;
+  gap: 15px;
+}
+.quote-alternatives p {
+  margin-bottom: 0;
+  font-size: .85rem;
+}
+[hidden] {
+  display: none !important;
+}
 .navbar .brand {
   padding: 10px 12px;
   background: var(--navy);

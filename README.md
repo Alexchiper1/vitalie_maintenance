@@ -32,7 +32,7 @@ The validator checks HTML structure, internal links and fragments, local assets,
 - All 15 HTML pages passed the structural validator; all 13 indexable pages are represented in the sitemap.
 - All pages were loaded at a 390px mobile viewport with no detected horizontal overflow. Representative homepage, enquiry, contractor, portfolio, area, project and painting pages also passed overflow checks at 320px, 768px and 1280px.
 - Service-menu opening and closing, mobile navigation, contractor form preselection, field labels and gallery navigation were checked in the browser. Gallery Escape handling restores focus to the opening button. No browser console errors were observed in these checks.
-- JavaScript syntax and `git diff --check` passed. The six main photo derivatives total 103,336 bytes versus 185,202 bytes for their originals, a reduction of about 44%.
+- JavaScript syntax and `git diff --check` passed. Project photos use original JPEGs where source resolution is limited and responsive, high-quality WebP copies for higher-resolution painting and conversion photographs.
 - Production redirects could not be confirmed: a direct request to the public `.html` contact URL returned HTTP 403 to the checking client. This does not establish how the host responds to an ordinary visitor. The local checks do not establish rankings, production delivery, Core Web Vitals or a Google rich-result outcome.
 
 ## Content and search setup
@@ -44,8 +44,8 @@ The validator checks HTML structure, internal links and fragments, local assets,
 - Every page includes consistent business contact details, public social links and business structured data. Service pages also describe their service in JSON-LD. No self-serving aggregate rating is included.
 - Existing customer comments from `data/reviews.json` are shown without stale relative dates or a claimed current review count.
 - `robots.txt` links to the sitemap. The thank-you and privacy pages use `noindex, follow` and are omitted from the sitemap.
-- Original gallery photos are retained. Main presentation images use compressed WebP copies in `images/optimized`.
-- The existing FormSubmit destination is preserved. Contractor enquiry links preselect the site option. Budget is optional. The form includes a honeypot and leaves the provider's default CAPTCHA protection enabled. Delivery/activation must be confirmed with an authorised real enquiry after publication.
+- Original gallery photos are retained. The homepage bathroom image is displayed at its native aspect ratio, capped at its 499px source width. Higher-resolution existing painting and conversion images are used for their service pictures. More detail in the bathroom/kitchen/tiling photos requires the original full-resolution camera files.
+- The quote form uses the official FormSubmit AJAX endpoint with the existing destination. A valid provider acknowledgement is required before showing the confirmation page. The sending status appears immediately, duplicate clicks are blocked, slow requests show direct-contact alternatives, and an unconfirmed request retains the entered details. A 25-second client timeout does not prove that the provider failed to receive a request; the UI makes this uncertainty clear and never automatically retries. The existing honeypot is preserved. Without JavaScript, the native FormSubmit action and its default CAPTCHA flow remain available. Delivery/activation must be confirmed with an authorised real enquiry after publication. Run `node --test scripts/quote-form.test.cjs` for the mocked submission checks; these do not send messages or establish inbox delivery.
 
 ## Publish through Netlify
 
@@ -62,7 +62,7 @@ The owner confirmed that Google Business Profile and Search Console already exis
 - Added a dedicated home renovation page and an About page with readable business identity, services, contact details and hours.
 - Replaced the generic homepage and contractor H1 headings with descriptive service and location headings. Added internal links to the renovation, company and painting project pages.
 - Added the existing contact hours to business structured data and primary visible project images to the sitemap. The sitemap now covers 15 indexable pages; privacy and thank-you pages remain excluded.
-- The build generates permanent redirects from extensionless and trailing-slash variants to `.html` canonical URLs, and from `/index.html` to `/`. Internal home links use `/`.
+- The build generates permanent redirects from extensionless and trailing-slash variants to `.html` canonical URLs, and from `/index.html` to `/`. Internal home links use relative `index.html` URLs so opening a local file stays inside the project; on the hosted website, Netlify redirects that URL to `/`.
 - Explicit robots rules allow OAI-SearchBot, PerplexityBot, Claude-SearchBot and Claude-User. These agents were already covered by the general allow rule; the named entries make the intended search/retrieval policy clear. They do not guarantee indexing or override Cloudflare enforcement.
 - The live site prepends Cloudflare-managed robots rules. At audit time, Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, Claude-SearchBot and Claude-User were not named in disallow groups; training and several other crawlers were blocked. Google-Extended was blocked, which is separate from Google Search crawling. Do not disable all bot protection or change training permissions merely to improve search eligibility. Review the relevant Cloudflare policy if a verified search crawler is being challenged.
 - Added an optional enquiry-source field to the contact form. No analytics or advertising script was installed. Enquiry data can show which channels generate leads without inventing traffic or conversion numbers.
@@ -88,3 +88,9 @@ Google AI Overviews and AI Mode have no additional special markup or AI-text-fil
 5. Expand the Bennetstown page with approved evidence. Add further project pages when there is distinct completed work to describe, rather than generating repetitive keyword pages.
 
 Google explains that no technique guarantees first place and that changes can take time to appear: https://developers.google.com/search/docs/fundamentals/seo-starter-guide. Local results also depend on relevance, distance and prominence: https://support.google.com/business/answer/7091.
+
+## Contact and photo fixes, 30 November 2026
+
+Contact coverage explicitly includes all of Dublin, Greater Dublin, Kildare, Meath and surrounding areas. The contact page carries quote feedback and loads `Js/quote-form.js`; other pages do not make quote requests. The AJAX form keeps the visitor on the page until acknowledgement or an error rather than navigating through the provider's verification page. No production email delivery test has been sent by the agent.
+
+The image changes preserve photographs of actual projects. Small source images are served directly rather than being recompressed a second time, and the bathroom hero is no longer enlarged and cropped into a fixed-height frame. No AI-generated project details have been introduced.

@@ -30,7 +30,10 @@
     form.addEventListener('submit', async event => {
       // Local file previews use the native form POST to the live website.
       // A file:// fetch cannot reliably read Netlify's same-origin response.
-      if (typeof window !== 'undefined' && window.location.protocol === 'file:') return;
+      if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
+        form.action = 'https://vitaliemaintenance.ie/thankyou.html';
+        return;
+      }
       event.preventDefault();
       if (sending || !form.reportValidity()) return;
       sending = true;

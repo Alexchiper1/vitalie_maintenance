@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { sendQuote, initQuoteForm } = require('../Js/quote-form.js');
 
-const success = () => ({ ok: true, json: async () => ({ success: 'true', message: 'Form submitted successfully' }) });
+const success = () => ({ ok: true, status: 200 });
 const originalFormData = global.FormData;
 test.after(() => { global.FormData = originalFormData; });
 global.FormData = class {
@@ -17,8 +17,8 @@ function fixture(fetchImpl, timings = {}) {
   const button = { disabled: false, textContent: 'Request Quote' };
   const controls = { '#quote-status': status, '#quote-alternatives': alternatives, '#quote-whatsapp': whatsapp, 'button[type="submit"]': button, '#projectType': { selectedOptions: [{ textContent: 'Tiling' }] } };
   const form = {
-    dataset: { ajaxAction: 'https://formsubmit.co/ajax/test@example.com', successUrl: '/thankyou.html' },
-    fields: { name: 'Local test only', location: 'Dublin', projectType: 'tiling', message: 'A test of the quote form.', _honey: '', _next: 'https://example.com/thankyou.html' },
+    dataset: { ajaxAction: '/', successUrl: '/thankyou.html' },
+    fields: { name: 'Local test only', location: 'Dublin', projectType: 'tiling', message: 'A test of the quote form.', 'bot-field': '', 'form-name': 'quote-enquiry' },
     attrs: {}, valid: true,
     reportValidity() { return this.valid; },
     setAttribute(key,value) { this.attrs[key] = value; },
@@ -36,8 +36,9 @@ test('sends entered details and the honeypot, then navigates only after acknowle
   await f.submit();
   const payload = Object.fromEntries(new URLSearchParams(request.options.body));
   assert.equal(payload.message, f.form.fields.message);
-  assert.equal(payload._honey, '');
-  assert(!('_next' in payload));
+  assert.equal(payload['bot-field'], '');
+  assert.equal(payload['form-name'], 'quote-enquiry');
+  assert.equal(request.endpoint, '/');
   assert.equal(request.options.method, 'POST');
   assert.equal(request.options.headers['Content-Type'], 'application/x-www-form-urlencoded');
   assert.deepEqual(f.navigations, ['/thankyou.html']);
@@ -86,14 +87,9 @@ test('timeout preserves details and reports uncertain delivery rather than false
   assert.equal(f.status.focused, true);
 });
 
-test('HTTP error, invalid JSON, unconfirmed response and activation never show success', async () => {
-  for (const response of [
-    { ok: false },
-    { ok: true, json: async () => { throw new Error('Invalid JSON'); } },
-    { ok: true, json: async () => ({ success: false }) },
-    { ok: true, json: async () => ({ success: 'true', message: 'Please activate your form.' }) }
-  ]) {
-    const f = fixture(async () => response);
+test('HTTP errors and network failures never show success', async () => {
+  for (const fetchImpl of [async () => ({ ok: false, status: 500 }), async () => { throw new Error('Offline'); }]) {
+    const f = fixture(fetchImpl);
     await f.submit();
     assert.deepEqual(f.navigations, []);
     assert.equal(f.status.dataset.state, 'error');
@@ -110,12 +106,12 @@ test('invalid required fields do not send a request', async () => {
   assert.equal(f.button.disabled, false);
 });
 
-test('accepts boolean success and passes an abort signal to the provider', async () => {
+test('accepts Netlify HTML acknowledgement and passes an abort signal', async () => {
   const controller = new AbortController();
   let sentSignal;
-  await sendQuote('https://formsubmit.co/ajax/test@example.com', {}, {
+  await sendQuote('/', {}, {
     signal: controller.signal,
-    fetchImpl: async (endpoint,options) => { sentSignal = options.signal; return { ok: true, json: async () => ({ success: true }) }; }
+    fetchImpl: async (endpoint,options) => { sentSignal = options.signal; return { ok: true, status: 200 }; }
   });
   assert.equal(sentSignal, controller.signal);
 });

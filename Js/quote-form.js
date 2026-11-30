@@ -1,4 +1,4 @@
-/* Keep visitors on the page while FormSubmit processes their enquiry. */
+/* Confirm durable Netlify capture without waiting for email delivery. */
 (function () {
   'use strict';
 
@@ -6,18 +6,14 @@
     const fetchImpl = options.fetchImpl || fetch;
     const response = await fetchImpl(endpoint, {
       method: 'POST',
-      // A standard form body avoids an extra cross-origin preflight request.
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      // Netlify Forms accepts a standard encoded body including form-name.
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(data).toString(),
       signal: options.signal
     });
     if (!response.ok) throw new Error('PROVIDER_ERROR');
-    const result = await response.json();
-    const needsActivation = /activat|confirm (?:your |the )?email/i.test(result.message || '');
-    if (needsActivation || !(result.success === true || result.success === 'true')) {
-      throw new Error('SUBMISSION_NOT_CONFIRMED');
-    }
-    return result;
+    // Netlify returns HTML, not JSON. A successful POST acknowledges capture.
+    return response;
   }
 
   function initQuoteForm(form, options = {}) {
@@ -32,6 +28,9 @@
     const navigate = options.navigate || (url => window.location.assign(url));
 
     form.addEventListener('submit', async event => {
+      // Local file previews use the native form POST to the live website.
+      // A file:// fetch cannot reliably read Netlify's same-origin response.
+      if (typeof window !== 'undefined' && window.location.protocol === 'file:') return;
       event.preventDefault();
       if (sending || !form.reportValidity()) return;
       sending = true;
@@ -44,8 +43,6 @@
       status.textContent = 'Sending your quote request. Please keep this page open.';
 
       const data = Object.fromEntries(new FormData(form).entries());
-      // Native form navigation uses _next; the AJAX response is checked before navigating.
-      delete data._next;
       if (whatsapp) {
         const details = `Hi Vitalie Maintenance, I would like a quote.\nName: ${data.name || ''}\nLocation: ${data.location || ''}\nService: ${form.querySelector('#projectType')?.selectedOptions[0]?.textContent || data.projectType || ''}\nDetails: ${data.message || ''}`;
         whatsapp.href = 'https://wa.me/353857301768?text=' + encodeURIComponent(details);
@@ -55,8 +52,8 @@
       const slowTimer = setTimeout(() => {
         status.textContent = 'Your request is taking longer than usual. Please keep this page open while it sends, or contact the team below.';
         alternatives.hidden = false;
-      }, options.slowAfterMs ?? 6000);
-      const timeoutTimer = setTimeout(() => controller.abort(), options.timeoutMs ?? 25000);
+      }, options.slowAfterMs ?? 5000);
+      const timeoutTimer = setTimeout(() => controller.abort(), options.timeoutMs ?? 15000);
       let confirmed = false;
       try {
         await sendQuote(endpoint, data, { fetchImpl: options.fetchImpl, signal: controller.signal });

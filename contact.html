@@ -42,11 +42,9 @@
   <section class="section container">
     <div class="form-grid">
 
-      <form id="quote-form" action="https://formsubmit.co/vitaliemaintenanceltd@gmail.com" data-ajax-action="https://formsubmit.co/ajax/vitaliemaintenanceltd@gmail.com" data-success-url="thankyou.html" method="POST" class="form reveal">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="form-honeypot" aria-hidden="true">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_subject" value="New Quote Request - Vitalie Maintenance Ltd">
-        <input type="hidden" name="_next" value="https://vitaliemaintenance.ie/thankyou.html">
+      <form id="quote-form" name="quote-enquiry" action="https://vitaliemaintenance.ie/thankyou.html" data-ajax-action="/" data-success-url="thankyou.html" data-netlify="true" netlify-honeypot="bot-field" method="POST" class="form reveal">
+        <input type="hidden" name="form-name" value="quote-enquiry">
+        <p hidden><label for="quote-bot">Leave this blank</label><input id="quote-bot" name="bot-field" tabindex="-1" autocomplete="off"></p>
 
         <div class="row">
           <label for="name">Full Name</label>
@@ -115,8 +113,8 @@
           <p>You can contact the team directly:</p>
           <div class="cta"><a id="quote-whatsapp" class="btn" href="https://wa.me/353857301768">Send details by WhatsApp</a><a class="text-link" href="tel:+353857301768">Call 085 730 1768</a></div>
         </div>
-        <noscript><p class="form-trust-note">Submitting will open FormSubmit to complete its verification before returning to this website.</p></noscript>
-        <p class="form-trust-note">Your details are used to reply to your enquiry and arrange your estimate. The form is processed by FormSubmit. <a href="privacy.html">Read our privacy information</a>. We usually reply within 1 business day. Site planning and finalised quotes are charged where extra design or planning work is involved.</p>
+        <noscript><p class="form-trust-note">Your request will be saved securely before the confirmation page opens.</p></noscript>
+        <p class="form-trust-note">Your details are used to reply to your enquiry and arrange your estimate. The form is securely processed by Netlify. <a href="privacy.html">Read our privacy information</a>. We usually reply within 1 business day. Site planning and finalised quotes are charged where extra design or planning work is involved.</p>
       </form>
 
       <aside class="contact-aside reveal">

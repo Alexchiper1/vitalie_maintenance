@@ -31,7 +31,7 @@
       // Local file previews use the native form POST to the live website.
       // A file:// fetch cannot reliably read Netlify's same-origin response.
       if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
-        form.action = 'https://vitaliemaintenance.ie/thankyou.html';
+        form.action = 'https://vitaliemaintenance.ie/';
         return;
       }
       event.preventDefault();

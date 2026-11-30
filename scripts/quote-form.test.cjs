@@ -115,3 +115,20 @@ test('accepts Netlify HTML acknowledgement and passes an abort signal', async ()
   });
   assert.equal(sentSignal, controller.signal);
 });
+
+// A local preview must POST to the working live endpoint, not the C: drive.
+test('local file previews use native submission to the live host', async () => {
+  const previousWindow = global.window;
+  try {
+    global.window = { location: { protocol: 'file:' } };
+    let calls = 0, prevented = false;
+    const f = fixture(async () => { calls++; return success(); });
+    await f.form.submit({ preventDefault() { prevented = true; } });
+    assert.equal(f.form.action, 'https://vitaliemaintenance.ie/');
+    assert.equal(prevented, false);
+    assert.equal(calls, 0);
+  } finally {
+    if (previousWindow === undefined) delete global.window;
+    else global.window = previousWindow;
+  }
+});

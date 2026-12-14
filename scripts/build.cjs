@@ -1,5 +1,6 @@
 // Prepare only public website assets for Netlify; no dependencies required.
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const output = path.resolve(root, 'dist');
@@ -15,6 +16,20 @@ for (const name of fs.readdirSync(root)) {
 }
 for (const directory of ['css', 'Js', 'images', 'data']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
+}
+// A new stylesheet or script must not be paired with a cached previous version.
+const versions = new Map();
+for (const name of fs.readdirSync(output).filter(name => name.endsWith('.html'))) {
+  const page = path.join(output, name);
+  const html = fs.readFileSync(page, 'utf8');
+  const versioned = html.replace(/(href|src)="((?:css|Js)\/[\w.-]+\.(?:css|js))"/g, (_, attr, asset) => {
+    if (!versions.has(asset)) {
+      const bytes = fs.readFileSync(path.join(output, asset));
+      versions.set(asset, createHash('sha256').update(bytes).digest('hex').slice(0, 12));
+    }
+    return `${attr}="${asset}?v=${versions.get(asset)}"`;
+  });
+  fs.writeFileSync(page, versioned);
 }
 // Redirect duplicate URL variants to the canonical URLs in page metadata.
 const redirects = ['/index.html / 301!', '/index / 301!', '/index/ / 301!'];

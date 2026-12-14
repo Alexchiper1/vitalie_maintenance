@@ -19,6 +19,8 @@ for (const name of ['.git','.agents','scripts','README.md','netlify.toml']) {
 }
 for (const name of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
   assert(fs.existsSync(path.join(output,name)), `Missing page: ${name}`);
+  const html = fs.readFileSync(path.join(output,name), 'utf8');
+  assert(/href="css\/modern\.css\?v=[a-f0-9]{12}"/.test(html), `Missing versioned stylesheet: ${name}`);
   if(name !== 'index.html') assert(sources.has('/'+name.slice(0,-5)), `Missing clean URL redirect: ${name}`);
 }
 assert(fs.readFileSync(path.join(output,'robots.txt'),'utf8').includes('User-agent: OAI-SearchBot'));

@@ -1770,3 +1770,28 @@ html {
   .navbar .brand-logo { width: 196px; }
   .navbar .brand { padding: 10px; }
 }
+
+/* Quote requests and project photos */
+.quote-intro { background:#edf1e7; padding:clamp(24px,4vw,48px) 0; }
+.quote-intro h1 { font-size:clamp(2rem,5vw,4rem); margin:0 0 12px; }
+.quote-intro .cta { margin:18px 0 0; align-items:center; }
+.quote-body { padding-top:clamp(18px,3vw,36px); }
+.quote-body .form-grid > *, .quote-body .row.two > * { min-width:0; }
+.quote-body .row.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.quote-body textarea { min-height:100px; }
+.quote-extras { margin-bottom:22px; }
+.quote-extras summary, #reply-hint { font-size:.9rem; margin-bottom:12px; }
+.quote-extras summary { cursor:pointer; font-weight:600; color:var(--navy); }
+#project-photos { scroll-margin-top:90px; }
+.gallery-quote { margin-top:12px; }
+.lightbox .lightbox-img { max-height:calc(100dvh - 200px); }
+@media(max-width:650px) {
+  .quote-body .row.two { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .quote-body .row { margin-bottom:14px; }
+  .quote-intro .cta { flex-direction:row; flex-wrap:wrap; gap:14px; }
+  .quote-intro .cta a { width:auto; font-size:.85rem; padding:10px 8px; }
+  .lightbox .lightbox-arrow { top:45%; bottom:auto; }
+}
+#shed-conversions { scroll-margin-top:90px; }
+.shed-quote { margin-top:28px; padding:clamp(20px,4vw,40px); background:#e9eddf; }
+.shed-quote p { max-width:76ch; margin-top:12px; }

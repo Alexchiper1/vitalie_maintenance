@@ -79,65 +79,55 @@ if ('IntersectionObserver' in window){
 const galleries = {
   kitchen: ["images/Kitchen/IMG_2281.jpg", "images/Kitchen/IMG_5342.jpg", "images/Kitchen/IMG_5341.jpg"],
   bathroom: ["images/Bathroom/Bathroom.jpg","images/Bathroom/IMG_1855.jpg","images/Bathroom/IMG_2614.jpg","images/Bathroom/IMG_2615.jpg","images/Bathroom/IMG_2618.jpg","images/Bathroom/IMG_4015.jpg","images/Bathroom/IMG_4021.jpg", "images/Bathroom/IMG_5340.jpg"],
-  painting: ["images/Painting/PI1.jpeg","images/Painting/PI2.jpeg","images/Painting/Painting.jpg","images/Painting/IMG_0589.jpg"],
+  painting: ["images/optimized/painting-960.webp","images/Painting/PI2.jpeg","images/Painting/Painting.jpg","images/Painting/IMG_0589.jpg"],
   flooring: ["images/Flooring/Flooring.jpg","images/Flooring/IMG_3410.jpg","images/Flooring/IMG_3414.jpg","images/Flooring/IMG_1139.jpg","images/Flooring/IMG_1140.jpg","images/Flooring/IMG_1141.jpg","images/Flooring/IMG_4602.jpg","images/Flooring/IMG_4408.jpg","images/Flooring/IMG_1697.jpg"],
   tiling: ["images/tiling/Tiling.jpg","images/tiling/tiling1.jpg","images/tiling/tiling2.jpg","images/tiling/tiling3.jpg","images/tiling/tiling4.jpg","images/tiling/tiling5.jpg","images/tiling/tiling6.jpg"],
-  extensions: ["images/Conversions & Extensions/Conversion.jpg","images/Conversions & Extensions/conversion1.jpg","images/Conversions & Extensions/conversion2.jpg","images/Conversions & Extensions/conversion3.jpg","images/Conversions & Extensions/conversion4.jpg","images/Conversions & Extensions/conversion5.jpg","images/Conversions & Extensions/shed.jpg","images/Conversions & Extensions/shed1.jpg","images/Conversions & Extensions/shed2.jpg","images/Conversions & Extensions/shed3.jpg","images/Conversions & Extensions/shed4.jpg"]
+  extensions: ["images/optimized/conversions-extensions-960.webp", "images/Conversions & Extensions/Conversion.jpg","images/Conversions & Extensions/conversion1.jpg","images/Conversions & Extensions/conversion2.jpg","images/Conversions & Extensions/conversion3.jpg","images/Conversions & Extensions/conversion4.jpg","images/Conversions & Extensions/conversion5.jpg","images/Conversions & Extensions/shed.jpg","images/Conversions & Extensions/shed1.jpg","images/Conversions & Extensions/shed2.jpg","images/Conversions & Extensions/shed3.jpg","images/Conversions & Extensions/shed4.jpg"]
 };
 
-const preloadedFullSize = new Set();
-
-/** Warm browser cache for full gallery so arrow navigation is instant (thumbs are separate requests). */
-function preloadGalleryImages(urls) {
-  urls.forEach((url) => {
-    if (preloadedFullSize.has(url)) return;
-    preloadedFullSize.add(url);
-    const img = new Image();
-    img.src = url;
-  });
-}
-
-let current = [];
-let idx = 0;
-let galleryTrigger;
-let previousOverflow = '';
-
+const galleryQuote = document.createElement('a');
+galleryQuote.className = 'btn gallery-quote';
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lightbox-img');
 const lbCap = document.getElementById('lightbox-cap');
 const lbPrev = document.getElementById('lb-prev');
 const lbNext = document.getElementById('lb-next');
 const lbClose = document.getElementById('lb-close');
+lb?.append(galleryQuote);
 
-function openGallery(key){
-  current = galleries[key] || [];
-  if (!current.length || !lb || !lbImg) return;
-  preloadGalleryImages(current);
-  idx = 0;
-  galleryTrigger = document.activeElement;
-  previousOverflow = document.documentElement.style.overflow;
+let current = [];
+let idx = 0;
+let galleryTrigger;
+let previousOverflow = '';
+
+function showPhoto(index) {
+  idx = (index + current.length) % current.length;
   lbImg.src = current[idx];
   lbImg.alt = `Project photo ${idx + 1} of ${current.length}`;
-  lbCap.textContent = `${idx+1} / ${current.length}`;
+  lbCap.textContent = `${idx + 1} / ${current.length}`;
+  const category = galleryTrigger.dataset.gallery;
+  const service = category === 'extensions' ? (current[idx].includes('/shed') ? 'shed' : 'extension') : category;
+  galleryQuote.href = 'contact.html?service=' + service;
+  galleryQuote.textContent = 'Request a quote ↗';
+  const next = new Image();
+  next.src = current[(idx + 1) % current.length];
+}
+
+function openGallery(button) {
+  current = galleries[button.dataset.gallery];
+  if (!current || !lb || !lbImg) return;
+  galleryTrigger = button;
+  previousOverflow = document.documentElement.style.overflow;
+  const thumbnail = button.querySelector('img')?.getAttribute('src');
+  showPhoto(Math.max(0, current.indexOf(thumbnail)));
   lb.classList.add('open');
   lb.setAttribute('aria-hidden', 'false');
   document.documentElement.style.overflow = 'hidden';
   lbClose?.focus();
 }
 
-function nextImg(){
-  idx = (idx + 1) % current.length;
-  lbImg.src = current[idx];
-  lbImg.alt = `Project photo ${idx + 1} of ${current.length}`;
-  lbCap.textContent = `${idx+1} / ${current.length}`;
-}
-
-function prevImg(){
-  idx = (idx - 1 + current.length) % current.length;
-  lbImg.src = current[idx];
-  lbImg.alt = `Project photo ${idx + 1} of ${current.length}`;
-  lbCap.textContent = `${idx+1} / ${current.length}`;
-}
+function nextImg(){ showPhoto(idx + 1); }
+function prevImg(){ showPhoto(idx - 1); }
 
 function closeLB(){
   lb.classList.remove('open');
@@ -147,13 +137,7 @@ function closeLB(){
 }
 
 document.querySelectorAll('.gallery-card').forEach(btn=>{
-  btn.addEventListener('click', ()=> openGallery(btn.dataset.gallery));
-  const prewarm = () => {
-    const urls = galleries[btn.dataset.gallery];
-    if (urls) preloadGalleryImages(urls);
-  };
-  btn.addEventListener('mouseenter', prewarm);
-  btn.addEventListener('touchstart', prewarm, { passive: true });
+  btn.addEventListener('click', () => openGallery(btn));
 });
 lbNext?.addEventListener('click', nextImg);
 lbPrev?.addEventListener('click', prevImg);
@@ -166,7 +150,7 @@ lb?.addEventListener('click', e => {
 window.addEventListener('keydown', e=>{
   if(!lb?.classList.contains('open')) return;
   if(e.key === 'Tab') {
-    const buttons = [...lb.querySelectorAll('button')];
+    const buttons = [...lb.querySelectorAll('button, a[href]')];
     const first = buttons[0], last = buttons[buttons.length - 1];
     if(e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -188,7 +172,45 @@ if (dateInput) {
     dateInput.setAttribute("min", today);
 }
 
-// Preserve the visitor's context when arriving from a construction team link.
+// Keep service links and WhatsApp enquiries in sync with the quote form.
 const serviceSelect = document.getElementById('projectType');
-const requestedService = new URLSearchParams(location.search).get('service');
-if (serviceSelect && ['site', 'team', 'renovation', 'kitchen', 'tiling', 'extension'].includes(requestedService)) serviceSelect.value = requestedService;
+if (serviceSelect) {
+  const requested = new URLSearchParams(location.search).get('service');
+  if ([...serviceSelect.options].some(option => option.value === requested)) {
+    serviceSelect.value = requested;
+  }
+  const message = document.getElementById('message');
+  const generic = message.placeholder;
+  const prompts = {
+    kitchen: 'What would you like to keep or replace? Mention any supplier plans or fitting dates.',
+    bathroom: 'For example, replace the bath with a walk-in shower and retile the walls.',
+    painting: 'Which rooms or outside surfaces need painting? Include any preparation needed.',
+    flooring: 'Which rooms, approximate floor area and preferred flooring?',
+    tiling: 'Which walls or floors, approximate area and tile size if known?',
+    extension: 'Describe the extra space, approximate dimensions and any plans you have.',
+    shed: 'How will you use the shed? Include its size and current roof and floor condition.',
+    site: 'Include the site scope, quantities and target dates.',
+    team: 'Which trades do you need, for how long and from what date?'
+  };
+  function updateService() {
+    message.placeholder = prompts[serviceSelect.value] || generic;
+    const service = serviceSelect.value ? ' for ' + serviceSelect.selectedOptions[0].textContent : '';
+    document.querySelectorAll('a[href^="https://wa.me/"]:not(#quote-whatsapp)').forEach(link => {
+      link.href = 'https://wa.me/353857301768?text=' + encodeURIComponent(
+        'Hi Vitalie Maintenance, I would like a quote' + service + '. My project is in '
+      );
+    });
+  }
+  updateService();
+  serviceSelect.addEventListener('change', updateService);
+
+  const phone = document.getElementById('phone');
+  const email = document.getElementById('email');
+  function updateReplyMethod() {
+    phone.required = !email.value.trim();
+  }
+  email.addEventListener('input', updateReplyMethod);
+  email.addEventListener('change', updateReplyMethod);
+  window.addEventListener('pageshow', updateReplyMethod);
+  updateReplyMethod();
+}

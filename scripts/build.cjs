@@ -22,5 +22,10 @@ for (const name of fs.readdirSync(root).filter(name => name.endsWith('.html') &&
   const stem = name.slice(0, -5);
   redirects.push(`/${stem} /${name} 301!`, `/${stem}/ /${name} 301!`);
 }
+// Preserve incoming links to the former combined contractor page.
+const previousContractor = '/construction-site-painting-tiling-dublin';
+for (const suffix of ['', '/', '.html']) {
+  redirects.push(previousContractor + suffix + ' /construction-site-painting-dublin.html 301!');
+}
 fs.writeFileSync(path.join(output, '_redirects'), redirects.join('\n') + '\n');
 console.log('Netlify publish directory: ' + output);

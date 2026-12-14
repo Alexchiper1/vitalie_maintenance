@@ -189,8 +189,8 @@ if (serviceSelect) {
     tiling: 'Which walls or floors, approximate area and tile size if known?',
     extension: 'Describe the extra space, approximate dimensions and any plans you have.',
     shed: 'How will you use the shed? Include its size and current roof and floor condition.',
-    site: 'Include the site scope, quantities and target dates.',
-    team: 'Which trades do you need, for how long and from what date?'
+    site: 'Include the areas to paint, finish specification and handover dates.',
+    team: 'How many painters do you need, for how long and from what date?'
   };
   function updateService() {
     message.placeholder = prompts[serviceSelect.value] || generic;

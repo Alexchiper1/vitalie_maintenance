@@ -38,7 +38,7 @@ The validator checks HTML structure, internal links and fragments, local assets,
 ## Content and search setup
 
 - The homepage introduces domestic renovations and construction site teams. Six established service pages retain their URLs.
-- `construction-site-painting-tiling-dublin.html` describes site packages and additional team support. Availability and programme are agreed for each job.
+- `construction-site-painting-dublin.html` describes painting packages and additional team support. Availability and programme are agreed for each job.
 - `areas-we-cover.html` describes the actual service area without inventing offices or publishing duplicate town pages.
 - `bennetstown-dunboyne.html` contains the owner-confirmed completion and location only. Add the actual scope, completion date and authorised project photographs when available; existing gallery photos are not presented as Bennetstown photos.
 - Every page includes consistent business contact details, public social links and business structured data. Service pages also describe their service in JSON-LD. No self-serving aggregate rating is included.

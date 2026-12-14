@@ -1805,3 +1805,13 @@ html {
 #shed-conversions { scroll-margin-top:90px; }
 .shed-quote { margin-top:28px; padding:clamp(20px,4vw,40px); background:#e9eddf; }
 .shed-quote p { max-width:76ch; margin-top:12px; }
+
+.site-result { background:var(--navy); color:white; padding:34px 0; }
+.site-result .container { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; }
+.site-result h2 { color:white; margin:0; font-size:clamp(1.6rem,3vw,2.4rem); }
+.site-result .eyebrow,.site-result .text-link { color:var(--gold); }
+.page-intro .cta { align-items:center; flex-wrap:wrap; }
+.page-intro h1 { overflow-wrap:break-word; }
+@media(max-width:480px) {
+  .page-intro h1 { font-size:clamp(1.85rem,8.5vw,2.55rem); }
+}

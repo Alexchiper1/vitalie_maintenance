@@ -1,51 +1,25 @@
 {
   "google": {
     "rating": 5,
-    "reviewCount": 7,
-    "location": "Clonee, Dublin 15"
+    "reviewCount": 9,
+    "location": "Clonee, Dublin 15",
+    "asOf": "2026-12-17"
   },
   "reviews": [
     {
-      "author": "Alexander Chiper",
+      "author": "Denis M.",
       "stars": 5,
-      "text": "",
-      "when": "3 weeks ago"
+      "text": "Amazing painting job done, definitely recommend. Quick & Professional!"
     },
     {
       "author": "Julia R",
       "stars": 5,
-      "text": "Amazing tiling job done in the downstairs bathroom, would highly recommend.",
-      "when": "Edited 3 months ago"
+      "text": "Amazing tiling job done in the downstairs bathroom, would highly recommend."
     },
     {
       "author": "Anna Maria Chiper",
       "stars": 5,
-      "text": "I recently had these frames built onto my wall, quick fast and reliable work would recommend to anyone looking for any work done. Very professional thank you.",
-      "when": "5 months ago"
-    },
-    {
-      "author": "vitalie chiper",
-      "stars": 5,
-      "text": "",
-      "when": "3 weeks ago"
-    },
-    {
-      "author": "Lana chiper",
-      "stars": 5,
-      "text": "",
-      "when": "3 weeks ago"
-    },
-    {
-      "author": "Mateusz Kietrys",
-      "stars": 5,
-      "text": "",
-      "when": "5 months ago"
-    },
-    {
-      "author": "Alex Chiper",
-      "stars": 5,
-      "text": "",
-      "when": "5 months ago"
+      "text": "I recently had these frames built onto my wall, quick fast and reliable work would recommend to anyone looking for any work done. Very professional thank you."
     }
   ]
 }

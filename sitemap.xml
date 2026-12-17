@@ -14,6 +14,9 @@
   </url>
   <url>
     <loc>https://vitaliemaintenance.ie/bennetstown-dunboyne.html</loc>
+    <image:image>
+      <image:loc>https://vitaliemaintenance.ie/images/bennetstown-illustration.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://vitaliemaintenance.ie/construction-site-painting-dublin.html</loc>
@@ -100,6 +103,12 @@
     <loc>https://vitaliemaintenance.ie/tiling-dublin.html</loc>
     <image:image>
       <image:loc>https://vitaliemaintenance.ie/images/tiling/Tiling.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vitaliemaintenance.ie/shed-conversions-dublin.html</loc>
+    <image:image>
+      <image:loc>https://vitaliemaintenance.ie/images/Conversions%20%26%20Extensions/shed4.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

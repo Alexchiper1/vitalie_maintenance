@@ -14,56 +14,29 @@
   if (!root || !track || !viewport) return;
 
   const FALLBACK_DATA = {
-    google: {
-      rating: 5,
-      reviewCount: 7,
-      location: "Clonee, Dublin 15",
+    "google": {
+      "rating": 5,
+      "reviewCount": 9,
+      "location": "Clonee, Dublin 15",
+      "asOf": "2026-12-17"
     },
-    reviews: [
+    "reviews": [
       {
-        author: "Alexander Chiper",
-        stars: 5,
-        text: "",
-        when: "3 weeks ago",
+        "author": "Denis M.",
+        "stars": 5,
+        "text": "Amazing painting job done, definitely recommend. Quick & Professional!"
       },
       {
-        author: "Julia R",
-        stars: 5,
-        text: "Amazing tiling job done in the downstairs bathroom, would highly recommend.",
-        when: "Edited 3 months ago",
+        "author": "Julia R",
+        "stars": 5,
+        "text": "Amazing tiling job done in the downstairs bathroom, would highly recommend."
       },
       {
-        author: "Anna Maria Chiper",
-        stars: 5,
-        text:
-          "I recently had these frames built onto my wall, quick fast and reliable work would recommend to anyone looking for any work done. Very professional thank you.",
-        when: "5 months ago",
-      },
-      {
-        author: "vitalie chiper",
-        stars: 5,
-        text: "",
-        when: "3 weeks ago",
-      },
-      {
-        author: "Lana chiper",
-        stars: 5,
-        text: "",
-        when: "3 weeks ago",
-      },
-      {
-        author: "Mateusz Kietrys",
-        stars: 5,
-        text: "",
-        when: "5 months ago",
-      },
-      {
-        author: "Alex Chiper",
-        stars: 5,
-        text: "",
-        when: "5 months ago",
-      },
-    ],
+        "author": "Anna Maria Chiper",
+        "stars": 5,
+        "text": "I recently had these frames built onto my wall, quick fast and reliable work would recommend to anyone looking for any work done. Very professional thank you."
+      }
+    ]
   };
 
   const intervalMs = Math.max(1500, parseInt(root.dataset.interval || "2000", 10) || 2000);
@@ -126,7 +99,7 @@
             <span class="reviews-stars reviews-stars--sm" aria-label="${Number(review.stars) || 5} stars">${starString(review.stars || 5)}</span>
           </div>
           ${reviewBody}
-          <p class="review-when">${escapeHtml(review.when || "")} \u00b7 Google review</p>
+          <p class="review-when">Google review</p>
         </article>
       `;
 

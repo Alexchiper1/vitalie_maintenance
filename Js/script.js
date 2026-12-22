@@ -175,7 +175,12 @@ if (dateInput) {
 // Keep service links and WhatsApp enquiries in sync with the quote form.
 const serviceSelect = document.getElementById('projectType');
 if (serviceSelect) {
-  const requested = new URLSearchParams(location.search).get('service');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('service');
+  const source = document.getElementById('enquirySource');
+  if (source && !source.value && params.get('source') === 'profile') {
+    source.value = 'Painting contractor profile';
+  }
   if ([...serviceSelect.options].some(option => option.value === requested)) {
     serviceSelect.value = requested;
   }

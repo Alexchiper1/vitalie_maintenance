@@ -1806,6 +1806,10 @@ html {
 .shed-quote { margin-top:28px; padding:clamp(20px,4vw,40px); background:#e9eddf; }
 .shed-quote p { max-width:76ch; margin-top:12px; }
 
+a[download] {scroll-margin-block:110px 85px}
+.profile-links {display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.contractor-section .profile-links {margin-top:22px}
+.contractor-section .profile-links .text-link {color:var(--gold)}
 .site-result { background:var(--navy); color:white; padding:34px 0; }
 .site-result .container { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; }
 .site-result h2 { color:white; margin:0; font-size:clamp(1.6rem,3vw,2.4rem); }

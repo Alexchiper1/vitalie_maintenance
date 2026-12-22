@@ -5,6 +5,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 const rules = fs.readFileSync(path.join(output, '_redirects'), 'utf8').trim().split('\n').map(line => line.split(/\s+/));
+const profile = 'output/pdf/vitalie-painting-profile.pdf';
+assert(fs.readFileSync(path.join(output, profile)).equals(fs.readFileSync(path.join(root, profile))));
+assert.deepEqual(fs.readdirSync(path.join(output,'output/pdf')), [path.basename(profile)]);
 const sources = new Set();
 for (const [from,to,status] of rules) {
   assert(!sources.has(from), `Duplicate redirect source: ${from}`);

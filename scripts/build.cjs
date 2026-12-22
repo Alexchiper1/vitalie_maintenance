@@ -17,6 +17,10 @@ for (const name of fs.readdirSync(root)) {
 for (const directory of ['css', 'Js', 'images', 'data']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
 }
+// Only publish the reviewed contractor profile, never the entire output directory.
+const profile = 'output/pdf/vitalie-painting-profile.pdf';
+fs.mkdirSync(path.dirname(path.join(output, profile)), { recursive: true });
+fs.copyFileSync(path.join(root, profile), path.join(output, profile));
 // A new stylesheet or script must not be paired with a cached previous version.
 const versions = new Map();
 for (const name of fs.readdirSync(output).filter(name => name.endsWith('.html'))) {

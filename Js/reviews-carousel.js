@@ -16,9 +16,9 @@
   const FALLBACK_DATA = {
     "google": {
       "rating": 5,
-      "reviewCount": 9,
+      "reviewCount": 12,
       "location": "Clonee, Dublin 15",
-      "asOf": "2026-12-17"
+      "asOf": "2026-12-21"
     },
     "reviews": [
       {

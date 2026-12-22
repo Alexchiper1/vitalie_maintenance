@@ -66,7 +66,7 @@ for x,items in [(36,[('Preparation and painting','Walls, ceilings and trim to th
         line(x,y,title,11.5,'Bold',navy)
         lines(x,y+17,[a,b],15,size=10.6)
 box(36,650,w-72,0.6,'#b8c5c0')
-line(36,671,'Clonee, Dublin 15    /    Fully insured    /    Company no. 765319',10,'Bold',navy)
+line(36,671,'Dublin 15    /    Fully insured    /    Company no. 765319',10,'Bold',navy)
 line(36,690,'Our founder has worked in construction since 2006 and established Vitalie Maintenance Ltd in 2024.',10)
 box(0,711,w,h-711,navy)
 line(36,748,'Invite us to quote',21,'Bold',lime,quote)

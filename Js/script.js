@@ -172,6 +172,31 @@ if (dateInput) {
     dateInput.setAttribute("min", today);
 }
 
+// Keep the selected work when people use a different quote link or the mobile bar.
+const planner = document.querySelector('.work-plan form');
+if (planner) {
+  const service = planner.elements.service.value;
+  const links = document.querySelectorAll('a[href="contact.html?service=' + service + '"]');
+  const chats = [...document.querySelectorAll('.mobile-contact a[href^="https://wa.me/"], .service-lead a[href^="https://wa.me/"]')]
+    .map(link => [link, link.href]);
+  function syncPlan() {
+    const data = new FormData(planner);
+    const items = data.getAll('work');
+    links.forEach(link => { link.href = 'contact.html?' + new URLSearchParams(data); });
+    for (const [link, original] of chats) {
+      const url = new URL(original);
+      if (items.length) {
+        url.searchParams.set('text', url.searchParams.get('text').replace(' My project is in ',
+          ' Work requested: ' + items.join(', ') + '. My project is in '));
+      }
+      link.href = url.href;
+    }
+  }
+  planner.addEventListener('change', syncPlan);
+  window.addEventListener('pageshow', syncPlan);
+  syncPlan();
+}
+
 // Keep service links and WhatsApp enquiries in sync with the quote form.
 const serviceSelect = document.getElementById('projectType');
 if (serviceSelect) {
@@ -185,6 +210,51 @@ if (serviceSelect) {
     serviceSelect.value = requested;
   }
   const message = document.getElementById('message');
+  // Keep the brief editable. Only accept the service's own fixed checklist labels.
+  const scopes = {
+    "kitchen": [
+      "Remove the old kitchen",
+      "Fit cabinets and worktops",
+      "Tile a splashback",
+      "Change the layout",
+      "Fit flooring",
+      "Paint the room"
+    ],
+    "bathroom": [
+      "Replace a bath with a shower",
+      "Refit the whole bathroom",
+      "Move plumbing",
+      "Fit a basin or vanity",
+      "Tile walls and floors",
+      "Update an en suite"
+    ],
+    "tiling": [
+      "Bathroom walls",
+      "Kitchen splashback",
+      "Floor tiling",
+      "Remove existing tiles",
+      "Prepare uneven surfaces"
+    ],
+    "painting": [
+      "Interior walls",
+      "Ceilings",
+      "Doors and woodwork",
+      "Exterior painting",
+      "Whole house",
+      "Surface repairs"
+    ]
+  };
+  const selected = params.getAll('work');
+  const work = Array.isArray(scopes[requested]) ? scopes[requested].filter(item => selected.includes(item)) : [];
+  const brief = work.length ? 'Work requested: ' + work.join(', ') + '.' : '';
+  if (brief && !message.value) message.value = brief;
+  const previous = document.getElementById('previousPage');
+  if (previous && document.referrer) {
+    const ref = new URL(document.referrer);
+    if (ref.origin === location.origin && /^\/(?:[a-z0-9-]+(?:\.html)?)?$/.test(ref.pathname)) {
+      previous.value = ref.pathname;
+    }
+  }
   const generic = message.placeholder;
   const prompts = {
     kitchen: 'What would you like to keep or replace? Mention any supplier plans or fitting dates.',
@@ -198,16 +268,18 @@ if (serviceSelect) {
     team: 'How many painters do you need, for how long and from what date?'
   };
   function updateService() {
+    if (brief && message.value === brief && serviceSelect.value !== requested) message.value = '';
     message.placeholder = prompts[serviceSelect.value] || generic;
     const service = serviceSelect.value ? ' for ' + serviceSelect.selectedOptions[0].textContent : '';
     document.querySelectorAll('a[href^="https://wa.me/"]:not(#quote-whatsapp)').forEach(link => {
       link.href = 'https://wa.me/353857301768?text=' + encodeURIComponent(
-        'Hi Vitalie Maintenance, I would like a quote' + service + '. My project is in '
+        'Hi Vitalie Maintenance, I would like a quote' + service + '. ' + (brief && serviceSelect.value === requested && message.value === brief ? brief + ' ' : '') + 'My project is in '
       );
     });
   }
   updateService();
   serviceSelect.addEventListener('change', updateService);
+  message.addEventListener('input', updateService);
 
   const phone = document.getElementById('phone');
   const email = document.getElementById('email');

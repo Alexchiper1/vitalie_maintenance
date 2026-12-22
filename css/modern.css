@@ -1,4 +1,39 @@
 /* Vitalie Maintenance: shared responsive design for every page. */
+.service-lead,.work-plan>.container {
+  display:grid;
+  grid-template-columns:1.04fr 1fr;
+  align-items:center;
+  gap:clamp(32px,6vw,88px);
+  padding-block:clamp(40px,5vw,76px);
+}
+.service-lead h1 {
+  font-size:clamp(2.65rem,4.7vw,4.5rem);
+  letter-spacing:-.055em;
+  line-height:1.04;
+  margin:0 0 24px;
+  text-wrap:balance;
+}
+.service-lead figure {margin:0; background:white; border:1px solid #d7dfd3; border-radius:6px; overflow:hidden}
+.service-lead figure img {display:block; width:100%; height:auto; aspect-ratio:5/4; object-fit:cover}
+.service-lead figcaption {padding:16px 21px; font-size:.88rem; line-height:1.55}
+.service-lead figcaption a,.service-lead .brief-jump {color:var(--navy); font-weight:700; text-underline-offset:4px}
+.service-lead figcaption a {white-space:nowrap}
+.service-lead .brief-jump {display:inline-block; margin-top:18px; font-size:.85rem; padding-block:8px}
+.work-plan {background:#eaf0e2; scroll-margin-top:96px}
+.work-plan h2 {margin-bottom:18px; font-size:clamp(1.95rem,3.3vw,3rem)}
+.work-plan form,.work-plan fieldset {min-width:0; margin:0; padding:0; border:0}
+.work-plan legend {font-weight:700; margin-bottom:10px}
+.work-plan label {display:flex; align-items:center; gap:12px; padding:10px 0; min-height:46px; cursor:pointer; border-bottom:1px solid #c8d4c3; color:var(--navy)}
+.work-plan input[type=checkbox] {width:20px; height:20px; margin:0; accent-color:var(--navy); flex-shrink:0}
+.work-plan .btn {margin-top:22px; background:var(--navy); color:white}
+.work-plan .btn:hover {background:var(--navy-dark);color:var(--gold)}
+@media(max-width:760px){
+  .service-lead,.work-plan>.container {grid-template-columns:minmax(0,1fr); gap:24px; padding-block:32px}
+  .service-lead h1 {font-size:clamp(2.1rem,9vw,3rem);margin-bottom:16px}
+  .service-lead .cta {gap:16px;flex-direction:row;flex-wrap:wrap}
+  .service-lead .cta .btn {padding:14px 15px; width:auto}
+  .service-lead .cta .text-link {padding-block:10px}
+}
 :root {
   --navy:#102f3b;
   --navy-dark:#0b242e;
@@ -297,7 +332,7 @@ html {
   color:#52666b;
 }
 .hero-notes span::before {
-  content:'âœ“';
+  content:'\2713';
   color:#60782d;
   font-weight:bold;
   margin-right:6px;
@@ -1656,7 +1691,7 @@ html {
   padding-bottom:0;
 }
 .lightbox-cap::after {
-  content:' Â· Use arrow keys to browse';
+  content:' \00b7  Use arrow keys to browse';
 }
 @media(max-width:650px) {
   .home-hero h1 {
@@ -1836,4 +1871,15 @@ a[download] {scroll-margin-block:110px 85px}
 @media (max-width:380px) {
   .contractor-section h2 {font-size:clamp(2rem,10vw,2.4rem)}
   .contractor-section .btn {padding-inline:14px;white-space:normal;max-width:100%}
+}
+
+@media(max-width:350px) {
+  .navbar .brand-name {display:none}
+  .mobile-contact a {padding-inline:3px; font-size:.72rem}
+  .topbar .container {text-align:center}
+}
+@media(max-width:650px) {
+  html {scroll-padding-bottom:72px}
+  .service-lead .cta .text-link {display:none}
+  .service-lead .brief-jump {margin-top:8px}
 }

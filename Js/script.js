@@ -77,7 +77,7 @@ if ('IntersectionObserver' in window){
 
 // Lightbox
 const galleries = {
-  kitchen: ["images/Kitchen/IMG_2281.jpg", "images/Kitchen/IMG_5342.jpg", "images/Kitchen/IMG_5341.jpg"],
+  kitchen: ["images/Kitchen/pink-kitchen-detail.webp", "images/Kitchen/pink-kitchen.webp", "images/Kitchen/IMG_2281.jpg", "images/Kitchen/IMG_5342.jpg", "images/Kitchen/IMG_5341.jpg"],
   bathroom: ["images/Bathroom/Bathroom.jpg","images/Bathroom/IMG_1855.jpg","images/Bathroom/IMG_2614.jpg","images/Bathroom/IMG_2615.jpg","images/Bathroom/IMG_2618.jpg","images/Bathroom/IMG_4015.jpg","images/Bathroom/IMG_4021.jpg", "images/Bathroom/IMG_5340.jpg"],
   painting: ["images/optimized/painting-960.webp","images/Painting/PI2.jpeg","images/Painting/Painting.jpg","images/Painting/IMG_0589.jpg"],
   flooring: ["images/Flooring/Flooring.jpg","images/Flooring/IMG_3410.jpg","images/Flooring/IMG_3414.jpg","images/Flooring/IMG_1139.jpg","images/Flooring/IMG_1140.jpg","images/Flooring/IMG_1141.jpg","images/Flooring/IMG_4602.jpg","images/Flooring/IMG_4408.jpg","images/Flooring/IMG_1697.jpg"],
@@ -103,7 +103,7 @@ let previousOverflow = '';
 function showPhoto(index) {
   idx = (index + current.length) % current.length;
   lbImg.src = current[idx];
-  lbImg.alt = `Project photo ${idx + 1} of ${current.length}`;
+  lbImg.alt = document.querySelector('.gallery-card img[src="' + current[idx] + '"]')?.alt || `Project photo ${idx + 1} of ${current.length}`;
   lbCap.textContent = `${idx + 1} / ${current.length}`;
   const category = galleryTrigger.dataset.gallery;
   const service = category === 'extensions' ? (current[idx].includes('/shed') ? 'shed' : 'extension') : category;

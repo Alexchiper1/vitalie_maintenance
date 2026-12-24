@@ -312,7 +312,7 @@ if (townChoice) {
     const town = townChoice.value;
     for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
       const url = new URL(link.href);
-      url.searchParams.set('text','Hi Vitalie Maintenance, I’d like a quote for a project in ' + town);
+      url.searchParams.set('text','Hi Vitalie Maintenance, I’d like a quote for a project' + (town ? ' in ' + town : '') + '.');
       link.href = url.href;
     }
   };

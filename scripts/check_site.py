@@ -85,6 +85,10 @@ for name,p in pages.items():
     require(len(re.findall(r'<nav\b',source))==1,'Expected one main navigation')
 
 sitemap = ET.parse(ROOT/'sitemap.xml')
+for el in sitemap.findall('.//{http://www.google.com/schemas/sitemap-image/1.1}loc'):
+    src = el.text or ''
+    if not src.startswith(BASE+'images/') or not (ROOT / unquote(src[len(BASE):])).is_file():
+        errors.append(f'Invalid sitemap image: {src}')
 locations = [el.text for el in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 if set(locations)!=canonicals: errors.append(f'Sitemap mismatch: {set(locations)^canonicals}')
 if len(locations)!=len(set(locations)): errors.append('Duplicate sitemap entries')

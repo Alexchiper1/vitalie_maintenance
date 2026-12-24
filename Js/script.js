@@ -198,6 +198,21 @@ if (planner) {
 }
 
 // Keep service links and WhatsApp enquiries in sync with the quote form.
+// Carry only recognised referral labels into a quote, never arbitrary campaign data.
+const referralLabels = new Map([
+  ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['facebook', 'Facebook'],
+  ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['google_maps', 'Google Maps'],
+  ['gbp', 'Google Maps'], ['google_business_profile', 'Google Maps']
+]);
+const referralKey = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+if (referralLabels.has(referralKey)) {
+  for (const link of document.querySelectorAll('a[href^="contact.html"]')) {
+    const url = new URL(link.href);
+    if (url.pathname !== '/contact.html' || url.searchParams.has('utm_source')) continue;
+    url.searchParams.set('utm_source', referralKey);
+    link.href = url.href;
+  }
+}
 const serviceSelect = document.getElementById('projectType');
 if (serviceSelect) {
   const params = new URLSearchParams(location.search);
@@ -209,6 +224,8 @@ if (serviceSelect) {
   const source = document.getElementById('enquirySource');
   if (source && !source.value && params.get('source') === 'profile') {
     source.value = 'Painting contractor profile';
+  } else if (source && !source.value && referralLabels.has(referralKey)) {
+    source.value = referralLabels.get(referralKey);
   }
   if ([...serviceSelect.options].some(option => option.value === requested)) {
     serviceSelect.value = requested;

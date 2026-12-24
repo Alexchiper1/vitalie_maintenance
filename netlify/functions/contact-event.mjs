@@ -1,6 +1,8 @@
 // Only log fixed action and page labels. Do not log request data or visitor identifiers.
 const origins = new Set(['https://vitaliemaintenance.ie', 'https://www.vitaliemaintenance.ie']);
-const pages = new Set(['index', 'about', 'areas-we-cover', 'bathroom-renovation-dublin',
+const pages = new Set([
+  'project-pink-kitchen', 'project-walk-in-shower', 'project-shed-out-the-back', 'project-dublin-2-apartment', 'project-shopfront-painting',
+  'index', 'about', 'areas-we-cover', 'bathroom-renovation-dublin',
   'bennetstown-dunboyne', 'construction-site-painting-dublin', 'contact', 'flooring-dublin',
   'home-renovations-dublin', 'house-extensions-dublin', 'kitchen-renovation-dublin',
   'ourwork', 'painting-decorating-dublin', 'privacy', 'renovation-advice-dublin',

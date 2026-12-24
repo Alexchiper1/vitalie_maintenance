@@ -7,7 +7,7 @@
     <loc>https://vitaliemaintenance.ie/areas-we-cover.html</loc><lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/bathroom-renovation-dublin.html</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://vitaliemaintenance.ie/bathroom-renovation-dublin.html</loc><lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://vitaliemaintenance.ie/images/Bathroom/Bathroom.jpg</image:loc>
     </image:image>
@@ -32,8 +32,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/home-renovations-dublin.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://vitaliemaintenance.ie/home-renovations-dublin.html</loc><lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://vitaliemaintenance.ie/house-extensions-dublin.html</loc>
@@ -66,7 +65,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/kitchen-renovation-dublin.html</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://vitaliemaintenance.ie/kitchen-renovation-dublin.html</loc><lastmod>2026-12-24</lastmod>
     <image:image><image:loc>https://vitaliemaintenance.ie/images/Kitchen/pink-kitchen-detail.webp</image:loc></image:image>
     <image:image><image:loc>https://vitaliemaintenance.ie/images/Kitchen/pink-kitchen.webp</image:loc></image:image>
     <image:image>
@@ -74,7 +73,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/ourwork.html</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://vitaliemaintenance.ie/ourwork.html</loc><lastmod>2026-12-24</lastmod>
     <image:image><image:loc>https://vitaliemaintenance.ie/images/Kitchen/pink-kitchen-detail.webp</image:loc></image:image>
     <image:image><image:loc>https://vitaliemaintenance.ie/images/Kitchen/pink-kitchen.webp</image:loc></image:image>
     <image:image>
@@ -97,7 +96,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/painting-decorating-dublin.html</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://vitaliemaintenance.ie/painting-decorating-dublin.html</loc><lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://vitaliemaintenance.ie/images/optimized/painting-960.webp</image:loc>
     </image:image>
@@ -106,14 +105,13 @@
     <loc>https://vitaliemaintenance.ie/renovation-advice-dublin.html</loc><lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/tiling-dublin.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>https://vitaliemaintenance.ie/tiling-dublin.html</loc><lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://vitaliemaintenance.ie/images/tiling/Tiling.jpg</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://vitaliemaintenance.ie/shed-conversions-dublin.html</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://vitaliemaintenance.ie/shed-conversions-dublin.html</loc><lastmod>2026-12-24</lastmod>
     <image:image>
       <image:loc>https://vitaliemaintenance.ie/images/Conversions%20%26%20Extensions/shed4.jpg</image:loc>
     </image:image>
@@ -121,4 +119,9 @@
   <url><loc>https://vitaliemaintenance.ie/renovations-dublin-15.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://vitaliemaintenance.ie/renovations-dunboyne-ashbourne.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://vitaliemaintenance.ie/renovations-lucan-leixlip-maynooth.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://vitaliemaintenance.ie/project-pink-kitchen.html</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://vitaliemaintenance.ie/images/Kitchen/pink-kitchen.webp</image:loc></image:image></url>
+  <url><loc>https://vitaliemaintenance.ie/project-walk-in-shower.html</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://vitaliemaintenance.ie/images/Bathroom/IMG_2614.jpg</image:loc></image:image></url>
+  <url><loc>https://vitaliemaintenance.ie/project-shed-out-the-back.html</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://vitaliemaintenance.ie/images/Conversions%20%26%20Extensions/shed4.jpg</image:loc></image:image></url>
+  <url><loc>https://vitaliemaintenance.ie/project-dublin-2-apartment.html</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://vitaliemaintenance.ie/project-shopfront-painting.html</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://vitaliemaintenance.ie/images/Painting/PI2.jpeg</image:loc></image:image></url>
 </urlset>

@@ -202,6 +202,10 @@ const serviceSelect = document.getElementById('projectType');
 if (serviceSelect) {
   const params = new URLSearchParams(location.search);
   const requested = params.get('service');
+  const town = params.get('town');
+  const locationField = document.getElementById('location');
+  const towns = ['Blanchardstown','Castleknock','Clonee','Ongar','Dunboyne','Ashbourne','Ratoath','Dunshaughlin','Lucan','Leixlip','Maynooth'];
+  if (locationField && !locationField.value && towns.includes(town)) locationField.value = town;
   const source = document.getElementById('enquirySource');
   if (source && !source.value && params.get('source') === 'profile') {
     source.value = 'Painting contractor profile';
@@ -291,3 +295,45 @@ if (serviceSelect) {
   window.addEventListener('pageshow', updateReplyMethod);
   updateReplyMethod();
 }
+
+// Keep quick contact accessible without covering the first screen or a photo.
+const quickContact = document.querySelector('.mobile-contact');
+if (quickContact) {
+  const updateQuickContact = () => {
+    quickContact.hidden = window.innerWidth > 650 && window.scrollY < 240;
+  };
+  updateQuickContact();
+  window.addEventListener('scroll', throttle(updateQuickContact), {passive:true});
+  window.addEventListener('resize', updateQuickContact);
+}
+const townChoice = document.getElementById('town');
+if (townChoice) {
+  const updateTownLinks = () => {
+    const town = townChoice.value;
+    for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
+      const url = new URL(link.href);
+      url.searchParams.set('text','Hi Vitalie Maintenance, I’d like a quote for a project in ' + town);
+      link.href = url.href;
+    }
+  };
+  townChoice.addEventListener('change', updateTownLinks);
+  window.addEventListener('pageshow', updateTownLinks);
+  updateTownLinks();
+}
+
+// This request is independent of form delivery and never contains the enquiry.
+function countContact(action) {
+  if (location.protocol !== 'https:' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (typeof fetch !== 'function') return;
+  fetch('/.netlify/functions/contact-event', {
+    method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true,
+    headers:{'X-VML-Action':action,'X-VML-Page':currentPage.replace(/\.html$/,'')}
+  }).catch(() => {});
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || !event.isTrusted) return;
+  if (link.protocol === 'tel:') countContact('call');
+  if (link.hostname === 'wa.me') countContact('whatsapp');
+});
+document.addEventListener('vml:quote-confirmed', () => countContact('quote'));

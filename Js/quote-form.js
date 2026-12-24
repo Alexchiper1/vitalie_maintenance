@@ -64,6 +64,7 @@
         status.dataset.state = 'success';
         status.textContent = 'Your request has been submitted. Opening the confirmation page…';
         button.textContent = 'Request submitted';
+        if (typeof document !== 'undefined') document.dispatchEvent(new Event('vml:quote-confirmed'));
         navigate(form.dataset.successUrl || '/thankyou.html');
       } catch {
         status.dataset.state = 'error';

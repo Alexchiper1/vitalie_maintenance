@@ -1889,3 +1889,39 @@ a[download] {scroll-margin-block:110px 85px}
 #pink-kitchen .pink-project .gallery-card img {width:100%;height:auto;aspect-ratio:3/4;display:block}
 .pink-project .gallery-card:nth-child(2) {margin-top:14%}
 #pink-kitchen,#portfolio {scroll-margin-top:95px}
+/* Area guides and project planning */
+.vml-local {padding-block:clamp(36px,6vw,80px)}
+.vml-local h2 {max-width:28ch;margin-bottom:24px}
+.vml-local>p:not(.eyebrow) {max-width:68ch;line-height:1.75}
+.vml-options,.build-sequence {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.vml-options article {background:white;border:1px solid #d5dfd9;padding:clamp(20px,2.4vw,36px);border-radius:8px;display:flex;flex-direction:column;align-items:flex-start}
+.vml-local h3 {font-size:clamp(1.3rem,2vw,1.75rem);letter-spacing:-.04em;line-height:1.18;color:var(--navy);margin:0}
+.vml-local article p:not(.eyebrow) {margin:14px 0 20px;line-height:1.7}
+.vml-local a {color:var(--navy);font-weight:700;text-underline-offset:4px}
+.vml-options a {margin-top:auto}
+.vml-nav {display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
+.vml-nav a {font-size:.9rem;padding:10px 15px;border:1px solid #b6c4be;border-radius:4px;text-decoration:none}
+.vml-nav a:hover,.vml-nav a:focus-visible {background:var(--gold)}
+.vml-guide {border-top:1px solid #cdd7cf;display:grid;grid-template-columns:2fr 3fr;gap:8%;padding-block:clamp(28px,5vw,56px);scroll-margin-top:135px}
+.vml-guide details {margin-bottom:20px;font-size:.88rem}
+.vml-guide summary {cursor:pointer;margin-bottom:10px}
+.vml-guide .eyebrow {margin-bottom:16px}
+.vml-local .vml-guide>div>p:first-child {margin-top:0}
+.town-quote {margin:26px 0 0}
+.town-quote label {display:block;font-weight:700;margin-bottom:8px}
+.town-quote div {display:flex;flex-wrap:wrap;gap:10px}
+.town-quote select {padding:12px 16px;background:#fff;color:var(--navy);border:1px solid #809093;border-radius:4px;font:inherit;width:auto}
+@media(max-width:800px){
+ .vml-options,.vml-guide,.build-sequence {grid-template-columns:1fr;gap:18px}
+ .town-quote button,.town-quote select {flex:1 1 190px}
+}
+@media(min-width:651px){
+ .mobile-contact:not([hidden]) {display:block;position:fixed;bottom:18px;right:18px;z-index:65}
+ .mobile-contact a:first-child {display:none}
+ .mobile-contact a:last-child {display:block;padding:12px 17px;border-radius:30px;background:var(--navy);color:white;box-shadow:0 3px 14px #102f3b30;text-decoration:none;font-size:.87rem;font-weight:700}
+ .mobile-contact a:last-child:hover,.mobile-contact a:last-child:focus-visible {background:var(--gold);color:var(--navy)}
+ .mobile-contact a:last-child::before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#39c680;margin-right:8px}
+ .footer {padding-bottom:80px}
+}
+body:has(.lightbox.open) .mobile-contact,.mobile-contact[hidden] {display:none}
+@media print {.mobile-contact {display:none!important}}

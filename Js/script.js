@@ -107,7 +107,7 @@ function showPhoto(index) {
   lbCap.textContent = `${idx + 1} / ${current.length}`;
   const category = galleryTrigger.dataset.gallery;
   const service = category === 'extensions' ? (current[idx].includes('/shed') ? 'shed' : 'extension') : category;
-  galleryQuote.href = 'contact.html?service=' + service;
+  galleryQuote.href = withReferral('contact.html?service=' + service);
   galleryQuote.textContent = 'Request a quote ↗';
   const next = new Image();
   next.src = current[(idx + 1) % current.length];
@@ -172,6 +172,22 @@ if (dateInput) {
     dateInput.setAttribute("min", today);
 }
 
+// Carry only recognised referral labels into a quote, never arbitrary campaign data.
+const referralLabels = new Map([
+  ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['facebook', 'Facebook'],
+  ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['google_maps', 'Google Maps'],
+  ['gbp', 'Google Maps'], ['google_business_profile', 'Google Maps']
+]);
+const referralKey = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+function withReferral(href) {
+  if (!referralLabels.has(referralKey)) return href;
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin || !/^\/(?:[a-z0-9-]+\.html)?$/.test(url.pathname)
+      || url.searchParams.has('utm_source') || url.searchParams.has('source')) return href;
+  url.searchParams.set('utm_source', referralKey);
+  return url.href;
+}
+
 // Keep the selected work when people use a different quote link or the mobile bar.
 const planner = document.querySelector('.work-plan form');
 if (planner) {
@@ -182,7 +198,7 @@ if (planner) {
   function syncPlan() {
     const data = new FormData(planner);
     const items = data.getAll('work');
-    links.forEach(link => { link.href = 'contact.html?' + new URLSearchParams(data); });
+    links.forEach(link => { link.href = withReferral('contact.html?' + new URLSearchParams(data)); });
     for (const [link, original] of chats) {
       const url = new URL(original);
       if (items.length) {
@@ -198,19 +214,11 @@ if (planner) {
 }
 
 // Keep service links and WhatsApp enquiries in sync with the quote form.
-// Carry only recognised referral labels into a quote, never arbitrary campaign data.
-const referralLabels = new Map([
-  ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['facebook', 'Facebook'],
-  ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['google_maps', 'Google Maps'],
-  ['gbp', 'Google Maps'], ['google_business_profile', 'Google Maps']
-]);
-const referralKey = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+// Apply after planner setup so exact link selectors still match. No browser storage.
 if (referralLabels.has(referralKey)) {
-  for (const link of document.querySelectorAll('a[href^="contact.html"]')) {
-    const url = new URL(link.href);
-    if (url.pathname !== '/contact.html' || url.searchParams.has('utm_source')) continue;
-    url.searchParams.set('utm_source', referralKey);
-    link.href = url.href;
+  for (const link of document.querySelectorAll('a[href$=".html"], a[href*=".html?"], a[href*=".html#"], a[href="/"]')) {
+    const next = withReferral(link.href);
+    if (next !== link.href) link.href = next;
   }
 }
 const serviceSelect = document.getElementById('projectType');

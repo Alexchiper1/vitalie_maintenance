@@ -17,10 +17,11 @@ for (const name of fs.readdirSync(root)) {
 for (const directory of ['css', 'Js', 'images', 'data']) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
 }
-// Only publish the reviewed contractor profile, never the entire output directory.
-const profile = 'output/pdf/vitalie-painting-profile.pdf';
-fs.mkdirSync(path.dirname(path.join(output, profile)), { recursive: true });
-fs.copyFileSync(path.join(root, profile), path.join(output, profile));
+// Only publish approved, blank contractor documents.
+fs.mkdirSync(path.join(output, 'output/pdf'), { recursive: true });
+for (const name of ['vitalie-painting-profile.pdf', 'painting-tender-brief.pdf']) {
+  fs.copyFileSync(path.join(root, 'output/pdf', name), path.join(output, 'output/pdf', name));
+}
 // A new stylesheet or script must not be paired with a cached previous version.
 const versions = new Map();
 for (const name of fs.readdirSync(output).filter(name => name.endsWith('.html'))) {

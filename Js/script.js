@@ -193,7 +193,7 @@ const planner = document.querySelector('.work-plan form');
 if (planner) {
   const service = planner.elements.service.value;
   const links = document.querySelectorAll('a[href="contact.html?service=' + service + '"]');
-  const chats = [...document.querySelectorAll('.mobile-contact a[href^="https://wa.me/"], .service-lead a[href^="https://wa.me/"]')]
+  const chats = [...document.querySelectorAll('a[href^="https://wa.me/353857301768?text="]')]
     .map(link => [link, link.href]);
   function syncPlan() {
     const data = new FormData(planner);
@@ -202,8 +202,10 @@ if (planner) {
     for (const [link, original] of chats) {
       const url = new URL(original);
       if (items.length) {
-        url.searchParams.set('text', url.searchParams.get('text').replace(' My project is in ',
-          ' Work requested: ' + items.join(', ') + '. My project is in '));
+        const lines = url.searchParams.get('text').split('\n');
+        // Carry only the public checklist, never personal details from the form.
+        lines.splice(1, 0, 'Work requested: ' + items.join(', '));
+        url.searchParams.set('text', lines.join('\n'));
       }
       link.href = url.href;
     }
@@ -277,6 +279,17 @@ if (serviceSelect) {
   const work = Array.isArray(scopes[requested]) ? scopes[requested].filter(item => selected.includes(item)) : [];
   const brief = work.length ? 'Work requested: ' + work.join(', ') + '.' : '';
   if (brief && !message.value) message.value = brief;
+  if (params.get('plan') === '1') {
+    try {
+      const key = 'vmlQuotePlan';
+      const plan = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (plan && plan.service === requested && Date.now() - plan.created < 600000 && typeof plan.message === 'string') {
+        if (!message.value) message.value = plan.message;
+        if (locationField && !locationField.value && typeof plan.town === 'string') locationField.value = plan.town;
+      }
+    } catch { /* The regular form remains available when storage is disabled. */ }
+  }
   const previous = document.getElementById('previousPage');
   if (previous && document.referrer) {
     const ref = new URL(document.referrer);
@@ -286,6 +299,9 @@ if (serviceSelect) {
   }
   const generic = message.placeholder;
   const prompts = {
+    renovation: 'Which rooms are changing? Tell us what to keep, what to strip out and whether you plan to extend.',
+    attic: 'How would you like to use the attic? Mention any plans or existing stairs if you have them.',
+    carpentry: 'What would you like built? For example, under-stairs cupboards, shelves or wall panelling. Rough sizes are welcome.',
     kitchen: 'What would you like to keep or replace? Mention any supplier plans or fitting dates.',
     bathroom: 'For example, replace the bath with a walk-in shower and retile the walls.',
     painting: 'Which rooms or outside surfaces need painting? Include any preparation needed.',

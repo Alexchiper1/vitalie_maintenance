@@ -1739,8 +1739,24 @@ html {
 .footer .brand-logo { mix-blend-mode:screen; width:114px; }
 .footer .brand:hover { text-decoration:none; }
 
+.home-hero-copy {
+  container-type: inline-size;
+  min-width: 0;
+}
 .home-hero h1 {
-  font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+  font-size: clamp(1.75rem, 10.1cqw, 4rem);
+}
+.home-hero .hero-project > img {
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  object-position: center 54%;
+}
+#joinery {
+  scroll-margin-top: 8rem;
+}
+.nav-dropdown-menu {
+  max-height: calc(100dvh - 9rem);
+  overflow-y: auto;
 }
 .renovation-link {
   padding-bottom: 70px;

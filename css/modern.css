@@ -1969,3 +1969,15 @@ body:has(.lightbox.open) .mobile-contact,.mobile-contact[hidden] {display:none}
 .case-pics:empty+div {grid-column:1/-1;max-width:740px;margin:auto}
 @media(max-width:850px){.case-index>div {grid-template-columns:1fr 1fr}.case-notes {grid-template-columns:1fr;gap:25px}.case-lead {grid-template-columns:1fr}}
 @media(max-width:560px){.case-index>div {grid-template-columns:1fr}.case-index a {padding:18px}.case-pics {flex-direction:column;gap:22px}.case-lead .btn {margin-right:0}}
+
+/* Maintain room for both quote actions on tablet screens. */
+@media(min-width:901px) and (max-width:1150px){
+  .nav-inner{gap:12px}
+  .nav-links{gap:12px}
+  .nav-links li a,.services-toggle{font-size:13px;white-space:nowrap}
+  .navbar .brand-name{font-size:1.2rem}
+  .navbar .brand-logo{width:76px;height:42px}
+}
+@media(min-width:901px) and (max-width:1000px){
+  .navbar .brand-name{display:none}
+}

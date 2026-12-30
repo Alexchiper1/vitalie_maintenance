@@ -49,7 +49,7 @@ const yes=['Yes','No','Not sure'];
 const questions=[
 [['size','How big is the bathroom?',['Small','Medium','Large','Not sure']],['remove','Do we need to remove the old bathroom?',yes],['fit','What would you like fitted?',['Shower','Bath','Sink','Toilet','Bidet','Electric mirror','Not sure'],true],['tile','Do you need tiling?',yes]],
 [['size','How big is your kitchen?',['Small','Medium','Large','Not sure']],['remove','Remove the old kitchen?',yes],['fit','What do you need?',['Cabinets','Worktop','Sink','Island','Appliances','Not sure'],true],['changes','Moving the sink or changing the wiring?',['Plumbing','Wiring','Both','Neither','Not sure']]],
-[['surface','What needs painting?',['Walls','Ceilings','Walls & ceilings','Outside','Other']],['size','Roughly how much wall space?',['Small','Medium','Large','Not sure']],['prep','Do the walls need repairs?',yes]],
+[['surface','What needs painting?',['Walls','Ceilings','Outside','Other'],true],['size','How much interior wall space?',['Small','Medium','Large','Not sure']],['prep','Do the walls need repairs?',yes]],
 [['surface','Where do you need tiles?',['Floor','Walls','Both','Splashback','Outside']],['size','Roughly how much needs tiling?',['Small','Medium','Large','Not sure']],['remove','Remove old tiles?',yes]],
 [['surface','Which flooring would you like?',['Laminate','Click vinyl','Wood','Other','Not sure']],['size','How big is the floor?',['Small','Medium','Large','Not sure']],['remove','Lift the old floor?',yes]],
 [['use','What’s the extra space for?',['Kitchen','Living room','Bedroom','Other','Not sure']],['plans','Do you have plans?',yes]],
@@ -66,22 +66,39 @@ const settings=[['Move pipes','New wiring','Take away rubbish'],['Take away rubb
 const rooms=[];
 let at=0;
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const newRoom=i=>({i,use:i===10?[]:undefined,fit:[],more:[],tier:1,mode:0,exact:'',note:''});
-const title=k=>types[rooms[k].i]+' '+rooms.slice(0,k+1).filter(r=>r.i===rooms[k].i).length;
+const newRoom=i=>({i,use:i===10?[]:undefined,surface:i===2?[]:undefined,fit:[],more:[],tier:null,mode:null,exact:'',note:''});
+const title=(k,plan=rooms)=>types[plan[k].i]+' '+plan.slice(0,k+1).filter(r=>r.i===plan[k].i).length;
 
 function invalidSize(d){
  if(d.exact==='')return false;
  const q=Number(d.exact);
  return !Number.isFinite(q)||q<=0||(d.i===1?!Number.isInteger(q):Math.abs(q*10-Math.round(q*10))>1e-7);
 }
+const materialHints = [
+ 'Material costs vary with your tiles, taps, sanitaryware and shower fittings.',
+ 'Material costs vary with cabinet finishes, worktops and handles. Appliances and islands are priced separately based on the models and sizes you choose.',
+ 'Material costs vary with the paint brand, colour and finish.',
+ 'Material costs vary with tile size, design, adhesive and grout.',
+ 'Material costs vary with the flooring, underlay, trims and finish.'
+];
+function materialPrompt(d) {
+ if (!Number.isInteger(d.mode) || !modes[d.mode]) return 'Choose who will supply the materials.';
+ if (d.mode === 0 && !tiers[d.tier]) return 'Choose a materials range.';
+ return '';
+}
+function outsideGuide(d) {
+ return d.i===2 && d.surface.length>0 && !d.surface.includes('Walls');
+}
 function quote(d){
  const {i,fit,more,mode,tier}=d;
  const review=reason=>({reason});
- if(i>=5)return review('We’ll review your photos or plans and arrange measurements before quoting.');
+ if(i>=5)return review('This project needs an individual quote.');
+ if(outsideGuide(d))return review('We can’t estimate these surfaces online. Request a quote so we can check the work and access.');
  const n=['Small','Medium','Large'].indexOf(d.size);
  const q=d.exact!==''?Number(d.exact):sizes[i][n];
  if(invalidSize(d))return review(i===1?'Enter a whole number of units or pick a room size.':'Enter a positive area with at most one decimal place or pick a room size.');
  if(questions[i].some(([k])=>k!=='size'&&(!d[k]||!d[k].length))||(!d.size&&!q))return review('Choose an answer for each question or tap Not sure.');
+ if(materialPrompt(d))return review(materialPrompt(d));
  if(!q)return review('We can measure this for you.');
  const extras=[],separate=[];
  if(d.remove==='Yes')extras.push(0);
@@ -101,7 +118,7 @@ function quote(d){
  separate.push(...fit.filter(f=>!['Cabinets','Worktop'].includes(f)),...more.filter(f=>f!=='Take away rubbish'));
  }
  if(i===2){
- if(d.surface!=='Walls')return review('We’ll check the surfaces and access first.');
+ separate.push(...d.surface.filter(v=>v!=='Walls'));
  if(d.prep==='Yes')extras.push(0);
  if(d.prep==='Not sure')separate.push('Repairs');
  if(more.includes('Third coat'))extras.push(1);
@@ -122,7 +139,8 @@ function quote(d){
  if(mode===2)separate.push('Materials');
  if(mode===0&&tier===3)separate.push('Bespoke specification');
  if(d.note.trim())separate.push('Additional requests');
- const price=calculate(i,q,extras,mode,tier,d.surface==='Click vinyl');
+ // The calculator discards material allowances for labour-only guides.
+ const price=calculate(i,q,extras,mode,mode===0?tier:1,d.surface==='Click vinyl');
  if(!price.l)return review('We’ll check the size and price this individually.');
  return {...price,q,separate};
 }
@@ -139,43 +157,163 @@ function change(d,k,j){
  else d[k]=v;
  if(k==='size')d.exact='';
 }
+// Build the submission from the fixed choices. The enquiry text is private
+// and is never read by this path, even if a customer typed a name in a note.
+function estimateRecord(plan) {
+ const scope = [], projects = new Set();
+ let low = 0, high = 0, priced = 0, partial = false;
+ for (const [index, room] of plan.entries()) {
+  const i = room.i;
+  const fields = [types[i]];
+  const clean = newRoom(i);
+  if (i<5 && materialPrompt(room)) return {error: title(index,plan) + ' • ' + materialPrompt(room)};
+  if (invalidSize(room)) return {error: 'Check the measurement for ' + title(index,plan) + '.'};
+  for (const [key, label, options] of questions[i]) {
+   if (key === 'size' && room.exact !== '') {
+    clean.exact = String(Number(room.exact));
+    fields.push('Size: ' + clean.exact + ' ' + unit(i));
+    continue;
+   }
+   const selected = options.filter(v => Array.isArray(room[key]) ? room[key].includes(v) : room[key] === v);
+   if (!selected.length) return {error: 'Finish the questions for ' + title(index,plan) + ' before sending.'};
+   clean[key] = Array.isArray(room[key]) ? selected : selected[0];
+   const q = key === 'size' && sizes[i][options.indexOf(selected[0])];
+   fields.push(label + ' ' + selected.join(', ') + (q ? ' (~' + q + ' ' + unit(i) + ')' : ''));
+  }
+  if (i < 5) {
+   clean.mode = room.mode;
+   clean.tier = room.tier;
+   fields.push('Materials: ' + modes[room.mode] + (room.mode === 0 ? ' / ' + tiers[room.tier][0] : ''));
+   const extra = settings[i].filter(v => room.more.includes(v));
+   clean.more = extra;
+   if (extra.length) fields.push('Extras: ' + extra.join(', '));
+  }
+  const result = quote(clean);
+  if (result.reason) {
+   fields.push('Individual quote required');
+   partial = true;
+  } else {
+   priced++;
+   low += result.total[0];
+   high += result.total[1];
+   fields.push('Guide: ' + band(result.total), 'Labour: ' + band(result.l),
+     'Materials: ' + (result.a ? band(result.a) : 'excluded'));
+   if (!result.a || result.separate.length) partial = true;
+   if (result.separate.length) fields.push('Separate: ' + result.separate.join(', '));
+  }
+  projects.add(types[i]);
+  scope.push((index + 1) + '. ' + fields.join('\n'));
+ }
+ if (!scope.length) return {error: 'Choose a job first.'};
+ return {
+  project: [...projects].join(', '),
+  guide: priced ? band([low, high]) + (partial ? ' (priced work only)' : '') : 'Individual quote required',
+  scope: scope.join('\n\n')
+ };
+}
+
+const sentPlans = new Set();
+let pending = false;
+function syncSend() {
+ const record = estimateRecord(rooms);
+ const sent = sentPlans.has(JSON.stringify(record));
+ $('sendEstimate').disabled = !!record.error || pending || sent;
+ $('sendEstimate').textContent = pending ? 'Sending…' : sent ? 'Estimate sent ✓' : 'Send estimate';
+ $('sendStatus').textContent = pending ? 'Sending your selections…' : record.error ||
+  (sent ? 'Thank you. Your estimate was sent to VML. Your plan stays here.' : '');
+}
+
+async function submitEstimate(event) {
+ event.preventDefault();
+ const form = event.currentTarget;
+ const record = estimateRecord(rooms);
+ const key = JSON.stringify(record);
+ if (pending || record.error || sentPlans.has(key) || form.elements['bot-field'].value) return;
+ const body = new URLSearchParams({'form-name':'estimates', ...record, 'bot-field':''});
+ pending = true;
+ syncSend();
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 15000);
+ try {
+  const response = await fetch('/', {
+   method:'POST', body, credentials:'omit', referrerPolicy:'no-referrer',
+   signal:controller.signal, headers:{'Content-Type':'application/x-www-form-urlencoded'}
+  });
+  if (!response.ok) throw new Error('Submission unconfirmed');
+  sentPlans.add(key);
+ } catch {
+  // Keep the entire plan for review or retry.
+ } finally {
+  clearTimeout(timer);
+  pending = false;
+  if (rooms.length) {
+   syncSend();
+   if (!sentPlans.has(key) && JSON.stringify(estimateRecord(rooms)) === key) {
+    $('sendStatus').textContent = 'We couldn’t confirm delivery. Your plan is still here. Please try again later.';
+   }
+  }
+ }
+}
+
+function materials(d) {
+ const choices=(items,selected)=>'<option value="">Choose…</option>'+items.map((label,k)=>
+  '<option value="'+k+'" '+(selected===k?'selected':'')+'>'+label+'</option>').join('');
+ return '<fieldset class="ask materials"><legend>Materials (required)</legend><div class="fields">'+
+  '<label>Who will supply materials?<select id="supplier" required>'+choices(modes,d.mode)+'</select></label>'+
+  '<label id="finish" '+(d.mode!==0?'hidden':'')+'>Materials range<select id="level" '+(d.mode===0?'required':'disabled')+'>'+choices(tiers.map(t=>t[0]),d.tier)+'</select></label></div>'+
+  '<p class="hint">'+materialHints[d.i]+'</p><p id="labourHint" class="hint" '+(d.mode===1||d.mode===2?'':'hidden')+'>This guide covers labour only. Materials are excluded.</p></fieldset>';
+}
 function render(){
  $('remove').textContent='Remove';
  const d=rooms[at],i=d.i;
  $('tabs').hidden=rooms.length===1;
  $('tabs').innerHTML=rooms.map((r,k)=>'<button data-index="'+k+'" aria-pressed="'+(k===at)+'">'+title(k)+'</button>').join('');
  $('roomTitle').textContent=rooms.length===1?types[i]:title(at);
- $('panel').innerHTML=questions[i].map(q=>question(d,q)).join('')+(i>=5?'<p class="pill">No measurements needed. VML will measure before quoting.</p>':'')+
- '<details id="extras"><summary>More options (optional)</summary>'+(i<5?
- '<div class="fields"><label>'+(i===1?'Exact number of units':'Exact area in m²')+'<input type="number" min="0" step="'+(i===1?'1':'0.1')+'" inputmode="decimal" id="exact" placeholder="Use rough size" value="'+esc(d.exact)+'"></label><label>Materials<select id="supplier">'+modes.map((x,k)=>'<option value="'+k+'" '+(d.mode===k?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label id="finish" '+(d.mode?'hidden':'')+'>Finish<select id="level">'+tiers.map((x,k)=>'<option value="'+k+'" '+(d.tier===k?'selected':'')+'>'+x[0]+'</option>').join('')+'</select></label></div>'+
- settings[i].map(x=>'<label class="tick"><input type="checkbox" value="'+x+'" '+(d.more.includes(x)?'checked':'')+'>'+x+'</label>').join(''):'')+
- '<label>Anything else?<input id="roomNote" maxlength="250" placeholder="e.g. location or extra work" value="'+esc(d.note)+'"></label></details>';
+ const painting=i===2;
+ $('panel').innerHTML=(painting?question(d,questions[i][0])+
+  '<p class="hint">Only interior walls have an online price. We quote ceilings, outside painting and other surfaces separately.</p>':'')+
+  '<div id="pricedOptions" '+(outsideGuide(d)?'hidden':'')+'>'+
+  questions[i].slice(painting?1:0).map(q=>question(d,q)).join('')+materials(d)+
+  '<details id="extras"><summary>Measurements and extras (optional)</summary>'+
+  '<label>'+(i===1?'Exact number of units':painting?'Interior wall area in m²':'Exact area in m²')+'<input type="number" min="0" step="'+(i===1?'1':'0.1')+'" inputmode="decimal" id="exact" placeholder="Use rough size" value="'+esc(d.exact)+'"></label>'+
+  settings[i].map(x=>'<label class="tick"><input type="checkbox" value="'+x+'" '+(d.more.includes(x)?'checked':'')+'>'+x+'</label>').join('')+
+  '<label>Notes for a personal quote only<input id="roomNote" maxlength="250" placeholder="Optional, excluded from Send estimate" value="'+esc(d.note)+'"></label></details></div>';
  $('next').textContent=at<rooms.length-1?'Next room →':'Review plan →';
  $('clone').textContent=i===0?'+ Another bathroom':'+ Copy this job';
  update();
 }
 function update(){
+ syncSend();
  const list=rooms.map(quote),priced=list.filter(x=>x.l),total=[0,1].map(n=>priced.reduce((a,r)=>a+r.total[n],0));
  const partial=list.some(r=>r.reason||r.separate.length||!r.a);
  const line=(n,v)=>'<div class="line"><span>'+n+'</span><b>'+v+'</b></div>';
- const label=!priced.length?'Your plan':priced.every(r=>!r.a)&&priced.length===rooms.length?'Labour only':partial?'Priced work only':'Guide price';
+ const wallsOnly=rooms.length===1 && rooms[0].i===2 && rooms[0].surface.length>1;
+ const label=!priced.length?'Your plan':wallsOnly?(priced[0].a?'Interior walls only':'Wall labour only'):priced.every(r=>!r.a)&&priced.length===rooms.length?'Labour only':partial?'Priced work only':'Guide price';
  const amount=priced.length?band(total):rooms.length+(rooms.length===1?' job':' jobs');
  const current=list[at];
+ const room=rooms[at];
+ const manualOnly=outsideGuide(room);
+ $('pricedOptions').hidden=manualOnly;
+ $('directQuote').hidden=!(manualOnly || (room.i===2 && room.surface.length>1) ||
+  (current.reason && !estimateRecord([room]).error));
+ $('next').hidden=manualOnly;
+ $('clone').hidden=manualOnly;
  $('estimateHere').innerHTML=current.reason?esc(current.reason):'<b>'+band(current.total)+'</b> · '+current.q+' '+unit(rooms[at].i)+' · '+(current.a?tiers[rooms[at].tier][0]:'Labour only')+(current.separate.length?'<div class="minor">Priced separately — '+esc(current.separate.join(', '))+'</div>':'');
  $('results').innerHTML='<div id="label">'+label+'</div><div id="total">'+amount+'</div>'+
  list.map((r,k)=>'<div class="line"><b>'+title(k)+'</b><button data-edit="'+k+'">Edit</button></div>'+(r.reason?'<p>'+esc(r.reason)+'</p>':(rooms.length>1?'<b>'+band(r.total)+'</b>':'')+line('Labour',band(r.l))+line('Materials',r.a?band(r.a):'Excluded')+(r.separate.length?'<div class="meet">Priced separately — '+esc(r.separate.join(', '))+'</div>':''))).join('')+
- '<details><summary>What’s included?</summary><p>We use the approximate sizes shown unless you enter a measurement. Standard materials are included unless you change the supply option. A bathroom assumes a toilet, sink, one bath or shower and standard tiling. Kitchen prices cover cabinets and a worktop. Painting assumes two coats on interior walls.</p><p>Waste collection, specialist work and hidden repairs are extra. We’ll confirm measurements, shared costs and VAT before a quote.</p></details>';
+ '<details><summary>What’s included?</summary><p>We use the approximate sizes shown unless you enter a measurement. Material prices vary with the products you choose. Materials are included only when you choose VML supply. A bathroom assumes a toilet, sink, one bath or shower and standard tiling. Kitchen prices cover cabinets and a worktop. Appliances are priced separately. Painting assumes two coats on interior walls.</p><p>Waste collection, specialist work and hidden repairs are extra. We’ll confirm measurements, shared costs and VAT before a quote.</p></details>';
  $('mobile').innerHTML='<span>'+label+'</span><b>'+amount+'</b>';
  const lines=['Hi VML, I’d like a quote for the following work.'];
  rooms.forEach((d,k)=>{
  lines.push('',title(k));
  for(const [key,name] of questions[d.i]){
+ if(outsideGuide(d)&&key!=='surface')continue;
  if(key==='size'&&d.exact!==''){lines.push(invalidSize(d)?'Size to be confirmed':'Size — '+d.exact+' '+unit(d.i));continue}
  const ans=Array.isArray(d[key])?d[key].join(', '):d[key];
  if(ans)lines.push(name+' '+ans+(key==='size'&&ans!=='Not sure'?' (about '+sizes[d.i][['Small','Medium','Large'].indexOf(ans)]+' '+unit(d.i)+')':''));
  }
- if(d.i<5)lines.push('Materials — '+modes[d.mode]+(d.mode===0?' • '+tiers[d.tier][0]:''));
- if(d.more.length)lines.push(d.more.join(', '));
+ if(d.i<5&&!outsideGuide(d)&&d.mode!==null)lines.push('Materials — '+modes[d.mode]+(d.mode===0&&d.tier!==null?' • '+tiers[d.tier][0]:''));
+ if(!outsideGuide(d)&&d.more.length)lines.push(d.more.join(', '));
  if(d.note.trim())lines.push(d.note.trim());
  if(list[k].reason)lines.push('Please check the details with me.');
  });
@@ -184,8 +322,11 @@ function update(){
 }
 
 function screen(which){
+ $('sendPlan').hidden=which==='picker'||rooms.some(outsideGuide);
+ if(which==='editor') $('editor').append($('sendPlan'));
+ if(which==='brief') $('reviewSend').append($('sendPlan'));
  for(const id of ['picker','editor','brief'])$(id).hidden=id!==which;
- $('summary').hidden=which==='picker';$('bar').hidden=which!=='editor';$('intro').hidden=which!=='picker';$('hero').hidden=which!=='picker';
+ $('summary').hidden=which==='picker'||(which==='editor'&&outsideGuide(rooms[at]));$('bar').hidden=which!=='editor'||outsideGuide(rooms[at]);$('intro').hidden=which!=='picker';
  $('layout').classList.toggle('single',which!=='editor');
  $('back').hidden=!rooms.length;
  $('jump').hidden=which==='brief';
@@ -194,7 +335,15 @@ function screen(which){
 }
 function openRoom(k){at=k;render();screen('editor')}
 function choose(){screen('picker')}
-$('services').innerHTML=[1,0,10,3,4,2,5,9,6,7,8,11].map(i=>'<button data-type="'+i+'" class="'+(i<5||i===10?'':'plain')+'">'+(i<5||i===10?'<img alt="" src="'+'images/optimized/'+jobs[i===10?5:i][1]+'-480.webp'+'">':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i-5]+'"/></svg>')+types[i]+'</button>').join('');
+$('services').innerHTML=[1,0,3,4,2].map(i=>'<button data-type="'+i+'"><img alt="" src="images/optimized/'+jobs[i][1]+'-480.webp">'+types[i]+'</button>').join('');
+$('bespoke').innerHTML=[10,5,9,6,7,8,11].map(i=>'<button class="plain" data-type="'+i+'">'+types[i]+' ↗</button>').join('');
+$('bespoke').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const i=Number(b.dataset.type);
+ openQuote(i);
+};
+$('directQuote').onclick=()=>openQuote();
 $('services').onclick=e=>{const b=e.target.closest('button');if(b){rooms.push(newRoom(+b.dataset.type));openRoom(rooms.length-1)}};
 $('panel').onclick=e=>{
  const b=e.target.closest('button[data-choice]');if(!b)return;
@@ -202,13 +351,24 @@ $('panel').onclick=e=>{
  const spec=questions[d.i].find(x=>x[0]===key);
  for(const btn of b.parentElement.children){const v=spec[2][+btn.dataset.n];btn.setAttribute('aria-pressed',spec[3]?d[key].includes(v):v===d[key])}
  if(key==='size')$('exact').value='';
+ if(key==='surface'&&d.i===2){
+  const manual=outsideGuide(d);
+  $('sendPlan').hidden=rooms.some(outsideGuide);
+  $('summary').hidden=manual;
+  $('bar').hidden=manual;
+ }
  update()
 };
 $('panel').oninput=e=>{
  const t=e.target,d=rooms[at];
  if(t.id==='exact'){d.exact=t.value;d.size='';for(const b of $('panel').querySelectorAll('[data-choice="size"]'))b.setAttribute('aria-pressed','false')}
- if(t.id==='supplier'){d.mode=+t.value;$('finish').hidden=!!d.mode}
- if(t.id==='level')d.tier=+t.value;
+ if(t.id==='supplier'){
+  d.mode=t.value===''?null:Number(t.value);
+  $('finish').hidden=$('level').disabled=d.mode!==0;
+  $('level').required=d.mode===0;
+  $('labourHint').hidden=d.mode!==1&&d.mode!==2;
+ }
+ if(t.id==='level')d.tier=t.value===''?null:Number(t.value);
  if(t.id==='roomNote')d.note=t.value;
  if(t.type==='checkbox')d.more=t.checked?[...d.more,t.value]:d.more.filter(v=>v!==t.value);
  update()
@@ -221,12 +381,18 @@ $('clone').onclick=()=>{const copy=rooms[at].i===0?newRoom(0):JSON.parse(JSON.st
 $('remove').onclick=()=>{if($('remove').textContent!=='Confirm removal'){$('remove').textContent='Confirm removal';setTimeout(()=>$('remove').textContent='Remove',3500);return}
  rooms.splice(at,1);$('remove').textContent='Remove';if(!rooms.length){$('town').value='';choose()}else openRoom(Math.min(rooms.length-1,at))};
 const review=()=>{update();screen('brief')};
-$('headerQuote').onclick=e=>{
+function personalQuote(e){
  if(!rooms.length)return;
  e.preventDefault();
  review();
+ $('personalQuote').open=true;
  $('continue').focus();
-};
+}
+$('headerQuote').onclick=personalQuote;
+// The current navigation item returns to the job picker without resetting the plan.
+document.querySelector('.nav-estimator').onclick=e=>{e.preventDefault();choose()};
+$('wantReply').onclick=personalQuote;
+$('sendPlan').addEventListener('submit',submitEstimate);
 $('jump').onclick=$('review').onclick=review;
 $('next').onclick=()=>at+1<rooms.length?openRoom(at+1):review();
 $('town').oninput=update;
@@ -242,15 +408,20 @@ function route(path){
  if(['youtube','instagram','facebook','linkedin','tiktok','google_maps','gbp','google_business_profile'].includes(source))url.searchParams.set('utm_source',source);
  return url;
 }
-$('continue').onclick=()=>{
+$('continue').onclick=()=>openQuote();
+function openQuote(extra){
  const chosen=rooms.map(d=>d.i===9&&d.use==='Attic'?'attic':services[d.i]);
+ if(extra!==undefined)chosen.push(services[extra]);
  const service=chosen.every(s=>s===chosen[0])?chosen[0]:'renovation';
  const url=route('contact.html');
  url.searchParams.set('service',service);
  try{
-  sessionStorage.setItem('vmlQuotePlan',JSON.stringify({service,message:$('draft').value,town:$('town').value.trim(),created:Date.now()}));
+  let message=rooms.length?$('draft').value:'';
+  if(extra!==undefined)message=message?message+'\n\n'+types[extra]:'I’d like a quote for '+types[extra].toLowerCase()+'.';
+  sessionStorage.setItem('vmlQuotePlan',JSON.stringify({service,message,town:$('town').value.trim(),created:Date.now()}));
   url.searchParams.set('plan','1');
  }catch{
+  if(extra!==undefined||$('brief').hidden){location.assign(url.href);return}
   $('feedback').innerHTML='Copy the message above, then <a href="'+url.href+'">open the quote form</a> and paste it into project details.';
   return;
  }

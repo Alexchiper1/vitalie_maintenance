@@ -212,6 +212,11 @@ function estimateRecord(plan) {
  };
 }
 
+function extensionBudget(area){
+ if(!Number.isInteger(area)||area<20||area>40)return null;
+ return {project:'Extension',guide:band([2700*area,3400*area]),scope:'Dublin single-storey rear extension, '+area+' m², standard build including VAT'};
+}
+
 const sentPlans = new Set();
 let pending = false;
 function syncSend() {
@@ -227,10 +232,15 @@ async function submitEstimate(event) {
  event.preventDefault();
  const form = event.currentTarget;
  const record = estimateRecord(rooms);
+ if (form.elements['bot-field'].value) return;
+ await sendRecord(record);
+}
+async function sendRecord(record) {
  const key = JSON.stringify(record);
- if (pending || record.error || sentPlans.has(key) || form.elements['bot-field'].value) return;
+ if (pending || record.error || sentPlans.has(key)) return;
  const body = new URLSearchParams({'form-name':'estimates', ...record, 'bot-field':''});
  pending = true;
+ updateExtension();
  syncSend();
  const controller = new AbortController();
  const timer = setTimeout(() => controller.abort(), 15000);
@@ -246,9 +256,13 @@ async function submitEstimate(event) {
  } finally {
   clearTimeout(timer);
   pending = false;
+  updateExtension();
+  if (record.project==='Extension' && !sentPlans.has(key) && JSON.stringify(currentExtension())===key) {
+   $('extensionStatus').textContent='Delivery unconfirmed. Please try again later.';
+  }
   if (rooms.length) {
    syncSend();
-   if (!sentPlans.has(key) && JSON.stringify(estimateRecord(rooms)) === key) {
+   if (record.project!=='Extension' && !sentPlans.has(key) && JSON.stringify(estimateRecord(rooms)) === key) {
     $('sendStatus').textContent = 'We couldn’t confirm delivery. Your plan is still here. Please try again later.';
    }
   }
@@ -301,6 +315,7 @@ function update(){
  $('estimateHere').innerHTML=current.reason?esc(current.reason):'<b>'+band(current.total)+'</b> · '+current.q+' '+unit(rooms[at].i)+' · '+(current.a?tiers[rooms[at].tier][0]:'Labour only')+(current.separate.length?'<div class="minor">Priced separately — '+esc(current.separate.join(', '))+'</div>':'');
  $('results').innerHTML='<div id="label">'+label+'</div><div id="total">'+amount+'</div>'+
  list.map((r,k)=>'<div class="line"><b>'+title(k)+'</b><button data-edit="'+k+'">Edit</button></div>'+(r.reason?'<p>'+esc(r.reason)+'</p>':(rooms.length>1?'<b>'+band(r.total)+'</b>':'')+line('Labour',band(r.l))+line('Materials',r.a?band(r.a):'Excluded')+(r.separate.length?'<div class="meet">Priced separately — '+esc(r.separate.join(', '))+'</div>':''))).join('')+
+ (priced.length?'<p>For a final price, request a personal quote so we can check your measurements and finishes.</p>':'')+
  '<details><summary>What’s included?</summary><p>We use the approximate sizes shown unless you enter a measurement. Material prices vary with the products you choose. Materials are included only when you choose VML supply. A bathroom assumes a toilet, sink, one bath or shower and standard tiling. Kitchen prices cover cabinets and a worktop. Appliances are priced separately. Painting assumes two coats on interior walls.</p><p>Waste collection, specialist work and hidden repairs are extra. We’ll confirm measurements, shared costs and VAT before a quote.</p></details>';
  $('mobile').innerHTML='<span>'+label+'</span><b>'+amount+'</b>';
  const lines=['Hi VML, I’d like a quote for the following work.'];
@@ -389,6 +404,7 @@ function personalQuote(e){
  $('continue').focus();
 }
 $('headerQuote').onclick=personalQuote;
+$('priceQuote').onclick=personalQuote;
 // The current navigation item returns to the job picker without resetting the plan.
 document.querySelector('.nav-estimator').onclick=e=>{e.preventDefault();choose()};
 $('wantReply').onclick=personalQuote;
@@ -418,6 +434,7 @@ function openQuote(extra){
  try{
   let message=rooms.length?$('draft').value:'';
   if(extra!==undefined)message=message?message+'\n\n'+types[extra]:'I’d like a quote for '+types[extra].toLowerCase()+'.';
+  if(extra===5 && currentExtension())message+=' Single-storey rear extension, approximately '+$('extensionArea').valueAsNumber+' m².';
   sessionStorage.setItem('vmlQuotePlan',JSON.stringify({service,message,town:$('town').value.trim(),created:Date.now()}));
   url.searchParams.set('plan','1');
  }catch{
@@ -428,5 +445,24 @@ function openQuote(extra){
  location.assign(url.href);
 };
 $('headerQuote').href=route('contact.html').href;
+function currentExtension(){
+ return extensionBudget($('extensionArea').valueAsNumber);
+}
+function updateExtension(){
+ const record=currentExtension();
+ const area=$('extensionArea');
+ $('extensionResult').textContent=record ? record.guide+' including VAT' : area.value || area.validity.badInput ? 'Enter a whole number from 20 to 40 m². For other sizes, request a quote.' : '';
+ $('extensionShare').hidden=!record;
+ const sent=sentPlans.has(JSON.stringify(record));
+ $('extensionSend').disabled=pending||sent;
+ $('extensionStatus').textContent=sent?'Estimate sent ✓':pending?'Sending…':'';
+}
+$('extensionArea').oninput=updateExtension;
+$('extensionSend').onclick=()=>{const record=currentExtension();if(record)sendRecord(record)};
+$('extensionQuote').onclick=()=>openQuote(5);
+updateExtension();
 const initial=services.indexOf(params.get('service'));
 if(initial>=0&&initial<5){rooms.push(newRoom(initial));openRoom(0)}
+else if(location.hash==='#extension') window.addEventListener('load',()=>{
+ if(!$('picker').hidden) $('extension').scrollIntoView({behavior:'instant'});
+},{once:true});

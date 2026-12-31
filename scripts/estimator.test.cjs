@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('Js/estimator.js', 'utf8');
-const {calculate, quote, newRoom, change, estimateRecord} = vm.runInNewContext(source.slice(0,source.indexOf('function render()')) + '\n;({calculate, quote, newRoom, change, estimateRecord})');
+const {calculate, quote, newRoom, change, estimateRecord, extensionBudget} = vm.runInNewContext(source.slice(0,source.indexOf('function render()')) + '\n;({calculate, quote, newRoom, change, estimateRecord, extensionBudget})');
 test('Estimate submissions exclude free text and keep individual reviews separate', () => {
   const kitchen = {...newRoom(1), mode:0, tier:1, exact:'10', fit:['Cabinets','Worktop'], remove:'No', changes:'Neither'};
   const extension = {...newRoom(5),use:'Kitchen',plans:'Yes'};
@@ -71,4 +71,11 @@ test('Materials need an explicit supply choice and VML supply requires a finish'
   assert.ok(quote({...k,mode:0}).reason);
   assert.deepEqual([...quote({...k,mode:0,tier:1}).total],[5900,9600]);
   for(const mode of [1,2])assert.deepEqual([...quote({...k,mode}).total],[1800,2800]);
+});
+
+test('Dublin extension range and limits',()=>{
+  for(const area of [0,19,20.5,41,NaN,Infinity]) assert.equal(extensionBudget(area),null);
+  assert.equal(extensionBudget(20).guide,'€54,000 – €68,000');
+  assert.equal(extensionBudget(30).guide,'€81,000 – €102,000');
+  assert.equal(extensionBudget(40).guide,'€108,000 – €136,000');
 });

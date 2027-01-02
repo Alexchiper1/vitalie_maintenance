@@ -223,26 +223,33 @@ html{scroll-padding-bottom:100px}
 .estimator #sendEstimate:disabled{background:#e8eee1;color:#405647;cursor:default}
 .estimator #sendStatus:not(:empty){margin-top:12px}
 .estimator #next{width:100%}
-.estimator .quoteOnly{margin:24px 0 14px;padding-top:22px;border-top:1px solid #dfe4dc}
-.estimator .quoteOnly p{color:#405963;margin:8px 0 16px}
-.estimator #bespoke .plain{padding:10px;font-size:14px}
 .estimator .materials{border:1px solid #cad4d2;padding:8px 14px 4px;border-radius:10px;background:#f6f7f2}
 .estimator .materials legend{padding:0 6px}
 .estimator .materials label{font-size:14px}
 .estimator .materials .hint{line-height:1.45}
 .estimator #labourHint{font-weight:bold;color:#102f3b}
-@media(max-width:850px){.estimator #bespoke{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:850px){
-  .estimator #services button:last-child,.estimator #bespoke button:last-child{grid-column:1/-1}
-}
+
 
 .estimator{color:#102f3b;line-height:1.48}
 .estimator .room-heading{flex-direction:row;margin:0}
 #intro[hidden]{display:none}
 #intro p{margin:0}
 
-.estimator #extension{scroll-margin-top:130px}
-.estimator #extensionResult:not(:empty){display:block;background:#edf3df;padding:14px;border-radius:8px;font-weight:bold;margin:12px 0}
 .estimator .costGuide{max-width:740px;margin:32px auto;line-height:1.55}
 .estimator .costGuide h3{font-size:18px}
-.estimator :is(.hint,.costGuide,.quoteOnly) a{text-decoration:underline;text-underline-offset:3px}
+.estimator :is(.hint,.costGuide) a{text-decoration:underline;text-underline-offset:3px}
+
+.estimator #services img{height:auto;aspect-ratio:1.75}
+.estimator #services button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;font-size:15px;line-height:1.25}
+.estimator #services [data-type="11"]{background:#edf3de}
+.estimator #services [data-type="7"] img{object-position:center 65%}
+.estimator #services [data-type="6"] img{object-position:center 60%}
+.estimator #services [data-type="9"] img{object-position:center 41%}
+.estimator .packageHint{background:#f2f5eb;border-radius:8px;padding:12px 14px}
+@media(min-width:851px){
+ .estimator #services{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .estimator #services button{grid-column:span 2}
+ .estimator #services button:nth-last-child(-n+2){grid-column:span 3}
+ .estimator #services button:nth-last-child(-n+2) img{aspect-ratio:2.68}
+}
+@media(max-width:850px){.estimator #services button:last-child{grid-column:1/-1}.estimator #services button:last-child img{aspect-ratio:3.65}.estimator #services button{font-size:14px}}

@@ -386,7 +386,8 @@ function render(){
  update();
 }
 function update(){
- queueEstimate(syncSend());
+ const record=syncSend();
+ queueEstimate(record);
  const list=rooms.map(quote),priced=list.filter(x=>x.total),total=[0,1].map(n=>priced.reduce((a,r)=>a+r.total[n],0));
  const partial=list.some(r=>r.reason||r.separate.length||(!r.a));
  const line=(n,v)=>'<div class="line"><span>'+n+'</span><b>'+v+'</b></div>';
@@ -421,14 +422,17 @@ function update(){
  if(d.note.trim())lines.push(d.note.trim());
  if(list[k].reason)lines.push('Please check the details with me.');
  });
+ const ready=!record.error && priced.length>0;
+ $('quote-form').hidden=!ready;
+ $('wantReply').textContent=ready?'Use the full quote form →':'Request a quote →';
  $('quoteFallback').hidden=true;
  $('draft').value=lines.join('\n');$('feedback').textContent='';
 }
 
 function screen(which){
- $('sendPlan').hidden=which==='picker'||rooms.some(outsideGuide);
- if(which==='editor') $('editor').append($('sendPlan'));
- if(which==='brief') $('reviewSend').append($('sendPlan'));
+ $('replyPanel').hidden=which==='picker'||rooms.some(outsideGuide);
+ if(which==='editor') $('estimateHere').after($('replyPanel'));
+ if(which==='brief') $('reviewSend').append($('replyPanel'));
  for(const id of ['picker','editor','brief'])$(id).hidden=id!==which;
  $('summary').hidden=which==='picker'||(which==='editor'&&outsideGuide(rooms[at]));$('bar').hidden=which!=='editor'||outsideGuide(rooms[at]);$('intro').hidden=which!=='picker';
  $('layout').classList.toggle('single',which!=='editor');
@@ -438,7 +442,7 @@ function screen(which){
  window.scrollTo(0,0);
 }
 function openRoom(k){at=k;render();screen('editor')}
-function choose(){if(!rooms.length)queueEstimate({error:true});screen('picker')}
+function choose(){if(!rooms.length){queueEstimate({error:true});$('quote-form').reset()}screen('picker')}
 const projectImages={5:'extension',6:'garden',7:'stairs',8:'fitted',9:'attic',11:'other'};
 const photoDescriptions=['Walk-in shower with marble-effect tiles','Fitted kitchen with wood worktops','Interior feature wall','Wall and floor tiles','Fitted timber-effect floor','Rear house extension','Garden building with a glazed door','White pull-out storage beneath a staircase','Custom desk and wall panelling','Attic conversion in progress',null,'Decorative wall panelling'];
 $('services').innerHTML=[1,0,3,4,2,5,9,6,7,8,11].map(i=>{
@@ -462,7 +466,7 @@ $('panel').onclick=e=>{
  if(key==='size')$('exact').value='';
  if(key==='surface'&&d.i===2){
   const manual=outsideGuide(d);
-  $('sendPlan').hidden=rooms.some(outsideGuide);
+  $('replyPanel').hidden=rooms.some(outsideGuide);
   $('summary').hidden=manual;
   $('bar').hidden=manual;
  }
@@ -520,10 +524,43 @@ function route(path){
  return url;
 }
 
-function openQuote(extra){
+function quoteService(extra){
+
  const chosen=rooms.map(d=>d.i===9&&d.use==='Attic'?'attic':services[d.i]);
  if(extra!==undefined)chosen.push(services[extra]);
- const service=chosen.every(s=>s===chosen[0])?chosen[0]:'renovation';
+ return chosen.every(s=>s===chosen[0])?chosen[0]:'renovation';
+}
+
+// Only an explicit quote request can send a contact address. The anonymous
+// estimate form has no access to these controls or the free-text brief.
+const replyContact=$('replyContact');
+replyContact.oninput=()=>replyContact.setCustomValidity('');
+$('quote-form').addEventListener('submit',event=>{
+ const form=event.currentTarget, record=estimateRecord(rooms);
+ const value=replyContact.value.trim();
+ const digits=value.replace(/[^0-9]/g,'');
+ const phone=/^\+?[0-9() .-]+$/.test(value) && digits.length>=7 && digits.length<=15;
+ const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+ if(form.hidden || $('replyPanel').hidden || record.error || form.elements['bot-field'].value ||
+    (!phone&&!email) || location.protocol==='file:'){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if(!phone&&!email){
+   replyContact.setCustomValidity('Enter a phone number or a full email address.');
+   replyContact.reportValidity();
+  }else if(location.protocol==='file:'){
+   $('quote-status').hidden=false;
+   $('quote-status').textContent='Local preview only. No request was sent.';
+  }
+  return;
+ }
+ form.elements.phone.value=phone?value:'';
+ form.elements.email.value=email?value:'';
+ form.elements.projectType.value=quoteService();
+ form.elements.message.value=$('draft').value+'\n\nGuide price: '+record.guide;
+});
+function openQuote(extra){
+ const service=quoteService(extra);
  const url=route('contact.html');
  url.searchParams.set('service',service);
  let message=rooms.length?$('draft').value:'';

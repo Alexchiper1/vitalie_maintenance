@@ -17,6 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HomeAndConstructionBusiness","@id":"https://vitaliemaintenance.ie/#business","name":"Vitalie Maintenance Ltd","url":"https://vitaliemaintenance.ie/","telephone":"+353857301768","email":"vitaliemaintenanceltd@gmail.com","logo":"https://vitaliemaintenance.ie/images/vml.png","image":"https://vitaliemaintenance.ie/images/vml-renovations-share.jpg","address":{"@type":"PostalAddress","addressLocality":"Dublin 15","addressRegion":"Dublin","addressCountry":"IE"},"areaServed":["Dublin","Dublin 15","Clonee","Blanchardstown","Castleknock","Ongar","Lucan","Swords","Dunboyne","Dunshaughlin","Ratoath","Ashbourne","Navan","Trim","Enfield","Laytown","Drogheda","Kildare","Bray","Greystones"],"sameAs":["https://www.linkedin.com/company/111978174/","https://www.facebook.com/p/Vitalie-Maintenance-Ltd-61584034056730/","https://www.instagram.com/vitaliemaintenance/","https://www.tiktok.com/@vitaliemaintenance","https://www.youtube.com/@VitalieMaintenance"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Home renovation and construction services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Kitchen renovations","url":"https://vitaliemaintenance.ie/kitchen-renovation-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bathroom renovations","url":"https://vitaliemaintenance.ie/bathroom-renovation-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Full house renovations","url":"https://vitaliemaintenance.ie/home-renovations-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Wall & floor tiling","url":"https://vitaliemaintenance.ie/tiling-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Flooring","url":"https://vitaliemaintenance.ie/flooring-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Extensions & attic conversions","url":"https://vitaliemaintenance.ie/house-extensions-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Carpentry & panelling","url":"https://vitaliemaintenance.ie/home-renovations-dublin.html#joinery"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Painting & decorating","url":"https://vitaliemaintenance.ie/painting-decorating-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Sheds & garden rooms","url":"https://vitaliemaintenance.ie/shed-conversions-dublin.html"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Construction site painting for contractors","url":"https://vitaliemaintenance.ie/construction-site-painting-dublin.html"}}]},"description":"Vitalie Maintenance Ltd is a construction and renovation company serving Dublin, Meath and Kildare. We renovate kitchens, bathrooms and entire homes. As main contractor we manage strip-outs, extensions, attic conversions, tiling, flooring, bespoke carpentry and finishing.","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"15:00"}],"foundingDate":"2024-06-04"},{"@type":"WebPage","name":"Free renovation cost estimator","description":"Estimate costs for kitchens, bathrooms, extensions, attic conversions, sheds, fitted storage and more in Dublin, Meath and Kildare. No sign-up needed.","url":"https://vitaliemaintenance.ie/renovation-estimator.html","mainEntity":{"@type":"WebApplication","name":"Free renovation cost estimator","url":"https://vitaliemaintenance.ie/renovation-estimator.html","description":"Estimate costs for kitchens, bathrooms, extensions, attic conversions, sheds, fitted storage and more in Dublin, Meath and Kildare. No sign-up needed.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"provider":{"@id":"https://vitaliemaintenance.ie/#business"}}}]}</script>
 <script defer src="Js/script.js"></script>
 <script defer src="Js/estimator.js"></script>
+<script defer src="Js/quote-form.js"></script>
 </head>
 <body><a class="skip-link" href="#main">Skip to content</a>
 <div class="topbar"><div class="container"><span>Home renovations · Dublin, Meath &amp; Kildare</span><a href="tel:+353857301768">Call 085 730 1768</a></div></div>
@@ -47,18 +48,34 @@
   <div id="reviewSend"></div>
   <div class="wrap"><button id="add">+ Add work</button></div>
 </section>
-<form id="sendPlan" name="estimates" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<div id="replyPanel" hidden>
+<form id="quote-form" method="post" action="/thankyou.html" data-ajax-action="/" data-success-url="thankyou.html" hidden>
+  <input type="hidden" name="form-name" value="quote-enquiry">
+  <input type="hidden" name="previousPage" value="/renovation-estimator.html">
+  <input type="hidden" name="projectType">
+  <input type="hidden" name="message">
+  <input type="hidden" name="phone">
+  <input type="hidden" name="email">
+  <p hidden><label for="quick-bot">Leave blank</label><input id="quick-bot" name="bot-field" tabindex="-1" autocomplete="off"></p>
+  <h2>Want a quote for this work?</h2>
+  <label for="replyContact">Phone number or email</label>
+  <input id="replyContact" type="text" required maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="replyInfo">
+  <button type="submit" class="action">Request my quote →</button>
+  <p id="replyInfo">We’ll use your contact details to reply about this project. Your choices, estimate and any project notes will be included.</p>
+  <p id="quote-status" role="status" tabindex="-1" hidden></p>
+  <p id="quote-alternatives" hidden><a href="tel:+353857301768">Call 085 730 1768</a> or use the full form below.</p>
+</form>
+<button type="button" id="wantReply">Use the full quote form →</button>
+<form id="sendPlan" name="estimates" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field">
   <input type="hidden" name="form-name" value="estimates">
   <input type="hidden" name="project">
   <input type="hidden" name="guide">
   <input type="hidden" name="scope">
   <p hidden><label for="estimate-bot">Leave blank</label><input id="estimate-bot" name="bot-field" tabindex="-1" autocomplete="off"></p>
-  <h2>Ready for a quote?</h2>
-  <p id="sendInfo">Your project details carry over. Add your contact details and send the request on the next page.</p>
-  <button type="button" class="action" id="wantReply" aria-describedby="sendInfo">Request a quote →</button>
   <button type="submit" id="sendEstimate" aria-live="polite" aria-describedby="sendStatus" disabled>Save estimate now</button>
   <p role="status" id="sendStatus"></p>
 </form>
+</div>
 <section id="quoteFallback" hidden>
   <label for="draft">Your browser couldn’t transfer your project. Copy these details into the quote form.</label>
   <textarea id="draft" rows="8" readonly></textarea>

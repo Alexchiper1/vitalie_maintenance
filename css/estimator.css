@@ -215,14 +215,24 @@ html{scroll-padding-bottom:100px}
 @media(max-width:520px){.estimator input,.estimator select,.estimator textarea{font-size:16px}}
 
 /* Keep the estimate submission separate from requests for a call back. */
-.estimator #sendPlan{border-top:1px solid #dfe4dc;margin-top:22px;padding-top:20px}
+.estimator #replyPanel{margin:16px 0}
+.estimator #quote-form{background:#edf3de;padding:18px;border-radius:12px}
+.estimator #quote-form h2{font-size:20px;margin:0 0 12px}
+.estimator #replyContact{font-size:16px;scroll-margin:120px}
+.estimator #replyInfo{font-size:14px;line-height:1.45;margin:10px 0 0}
+.estimator #wantReply,.estimator #sendEstimate{background:transparent;border:0;text-decoration:underline;font-size:14px;margin:0;padding:8px 0;width:auto}
+.estimator #sendPlan{display:inline-block;margin-left:14px}
+.estimator #sendEstimate:disabled{text-decoration:none}
+.estimator #quote-status[data-state=error]{color:#8e2d17}
+@media(max-width:520px){.estimator #sendPlan{display:block;margin-left:0}}
+
 .estimator #reviewSend #sendPlan{border:0;margin:0;padding:0}
 .estimator #sendPlan h2{font-size:1.24rem;margin:0 0 6px}
 .estimator #sendInfo,.estimator #sendStatus{font-size:.94rem;margin:6px 0;color:#405963}
-.estimator #sendEstimate{width:100%;margin-top:10px}
+
 .estimator #quoteFallback{max-width:740px;margin:20px auto}
 .estimator #openForm{margin-left:10px}
-.estimator #sendEstimate:disabled{background:#e8eee1;color:#405647;cursor:default}
+.estimator #sendEstimate:disabled{color:#405647;cursor:default}
 .estimator #sendStatus:not(:empty){margin-top:12px}
 .estimator #next{width:100%}
 .estimator .materials{border:1px solid #cad4d2;padding:8px 14px 4px;border-radius:10px;background:#f6f7f2}

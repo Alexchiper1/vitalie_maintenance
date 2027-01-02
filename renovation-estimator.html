@@ -46,19 +46,6 @@
 <section id="brief" hidden>
   <div id="reviewSend"></div>
   <div class="wrap"><button id="add">+ Add work</button></div>
-  <details id="personalQuote">
-    <summary>How do I get a final price?</summary>
-    <p>Send us your plan and contact details through the quote form. We’ll review your choices and arrange measurements if needed before we give you a final price.</p>
-    <label for="town">Town or area (optional)<input id="town" maxlength="70"></label>
-    <label for="draft">Your enquiry message</label>
-    <textarea id="draft" rows="8" readonly></textarea>
-    <div class="wrap">
-      <button id="continue" class="dark">Request a personal quote →</button>
-      <button id="copy">Copy message</button>
-    </div>
-    <span id="feedback" role="status"></span>
-    <p class="hint">Want to send photos? Copy your message and paste it into <a href="https://wa.me/353857301768" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>.</p>
-  </details>
 </section>
 <form id="sendPlan" name="estimates" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input type="hidden" name="form-name" value="estimates">
@@ -66,11 +53,19 @@
   <input type="hidden" name="guide">
   <input type="hidden" name="scope">
   <p hidden><label for="estimate-bot">Leave blank</label><input id="estimate-bot" name="bot-field" tabindex="-1" autocomplete="off"></p>
-  <h2>Your estimate</h2>
-  <p id="sendInfo">Completed prices save automatically. To discuss your project with us, <button type="button" id="wantReply">request a personal quote</button>.</p>
-  <button type="submit" class="action" id="sendEstimate" aria-describedby="sendInfo sendStatus" disabled>Save estimate now</button>
+  <h2>Ready for a quote?</h2>
+  <p id="sendInfo">Your project details carry over. Add your contact details and send the request on the next page.</p>
+  <button type="button" class="action" id="wantReply" aria-describedby="sendInfo">Request a quote →</button>
+  <button type="submit" id="sendEstimate" aria-live="polite" aria-describedby="sendStatus" disabled>Save estimate now</button>
   <p role="status" id="sendStatus"></p>
 </form>
+<section id="quoteFallback" hidden>
+  <label for="draft">Your browser couldn’t transfer your project. Copy these details into the quote form.</label>
+  <textarea id="draft" rows="8" readonly></textarea>
+  <button type="button" id="copy">Copy details</button>
+  <a id="openForm" href="contact.html">Open quote form →</a>
+  <span id="feedback" role="status"></span>
+</section>
 <div class="costGuide">
   <h2>How does the renovation calculator work?</h2>
   <p>Choose your room size and the work you need. For each job, choose labour only or include materials supplied by VML. Choose a finish to see how it affects your budget. You can add several rooms before asking for a personal quote.</p>

@@ -298,8 +298,7 @@ function syncSend() {
  const key=JSON.stringify(record), sent=sentPlans.has(key), pending=savingPlans.has(key);
  $('sendEstimate').disabled = !!record.error || pending || sent;
  $('sendEstimate').textContent = pending ? 'Saving…' : sent ? 'Estimate saved ✓' : 'Save estimate now';
- $('sendStatus').textContent = pending ? 'Saving your selections…' : record.error ||
-  (sent ? 'Saved with VML. To get a reply, request a personal quote.' : '');
+ $('sendStatus').textContent = record.error || '';
  return record;
 }
 
@@ -422,7 +421,7 @@ function update(){
  if(d.note.trim())lines.push(d.note.trim());
  if(list[k].reason)lines.push('Please check the details with me.');
  });
- if($('town').value.trim())lines.push('','Area — '+$('town').value.trim());
+ $('quoteFallback').hidden=true;
  $('draft').value=lines.join('\n');$('feedback').textContent='';
 }
 
@@ -489,14 +488,12 @@ $('more').onclick=$('add').onclick=choose;
 $('back').onclick=()=>openRoom(at);
 $('clone').onclick=()=>{const copy=rooms[at].i===0?newRoom(0):JSON.parse(JSON.stringify(rooms[at]));copy.note='';rooms.push(copy);openRoom(rooms.length-1)};
 $('remove').onclick=()=>{if($('remove').textContent!=='Confirm removal'){$('remove').textContent='Confirm removal';setTimeout(()=>$('remove').textContent='Remove',3500);return}
- rooms.splice(at,1);$('remove').textContent='Remove';if(!rooms.length){$('town').value='';choose()}else openRoom(Math.min(rooms.length-1,at))};
+ rooms.splice(at,1);$('remove').textContent='Remove';if(!rooms.length){choose()}else openRoom(Math.min(rooms.length-1,at))};
 const review=()=>{update();screen('brief')};
 function personalQuote(e){
  if(!rooms.length)return;
  e.preventDefault();
- review();
- $('personalQuote').open=true;
- $('continue').focus();
+ openQuote();
 }
 $('headerQuote').onclick=personalQuote;
 $('priceQuote').onclick=personalQuote;
@@ -509,7 +506,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushEstima
 window.addEventListener('online',()=>{if(rooms.length)queueEstimate(estimateRecord(rooms))});
 $('jump').onclick=$('review').onclick=review;
 $('next').onclick=()=>at+1<rooms.length?openRoom(at+1):review();
-$('town').oninput=update;
+
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').value);$('feedback').textContent='Copied. Your personal enquiry hasn’t been sent.'}catch{$('draft').select();$('feedback').textContent='Press and hold the message to copy it.'}};
 choose();
 
@@ -522,21 +519,23 @@ function route(path){
  if(['youtube','instagram','facebook','linkedin','tiktok','google_maps','gbp','google_business_profile'].includes(source))url.searchParams.set('utm_source',source);
  return url;
 }
-$('continue').onclick=()=>openQuote();
+
 function openQuote(extra){
  const chosen=rooms.map(d=>d.i===9&&d.use==='Attic'?'attic':services[d.i]);
  if(extra!==undefined)chosen.push(services[extra]);
  const service=chosen.every(s=>s===chosen[0])?chosen[0]:'renovation';
  const url=route('contact.html');
  url.searchParams.set('service',service);
+ let message=rooms.length?$('draft').value:'';
+ if(extra!==undefined)message=message?message+'\n\n'+types[extra]:'I’d like a quote for '+types[extra].toLowerCase()+'.';
  try{
-  let message=rooms.length?$('draft').value:'';
-  if(extra!==undefined)message=message?message+'\n\n'+types[extra]:'I’d like a quote for '+types[extra].toLowerCase()+'.';
-  sessionStorage.setItem('vmlQuotePlan',JSON.stringify({service,message,town:$('town').value.trim(),created:Date.now()}));
+  sessionStorage.setItem('vmlQuotePlan',JSON.stringify({service,message,created:Date.now()}));
   url.searchParams.set('plan','1');
  }catch{
-  if(extra!==undefined||$('brief').hidden){location.assign(url.href);return}
-  $('feedback').innerHTML='Copy the message above, then <a href="'+url.href+'">open the quote form</a> and paste it into project details.';
+  $('draft').value=message;
+  $('openForm').href=url.href;
+  $('quoteFallback').hidden=false;
+  $('copy').focus();
   return;
  }
  location.assign(url.href);

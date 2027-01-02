@@ -211,7 +211,7 @@ html{scroll-padding-bottom:100px}
 .estimator footer{padding:24px 0 96px;font-size:15px}
 .estimator footer a,.estimator a{color:#102f3b;text-underline-offset:4px}
 .estimator button:focus-visible,.estimator a:focus-visible{outline:3px solid #228dba;outline-offset:3px}
-.estimator #continue{margin:0}
+
 @media(max-width:520px){.estimator input,.estimator select,.estimator textarea{font-size:16px}}
 
 /* Keep the estimate submission separate from requests for a call back. */
@@ -219,7 +219,9 @@ html{scroll-padding-bottom:100px}
 .estimator #reviewSend #sendPlan{border:0;margin:0;padding:0}
 .estimator #sendPlan h2{font-size:1.24rem;margin:0 0 6px}
 .estimator #sendInfo,.estimator #sendStatus{font-size:.94rem;margin:6px 0;color:#405963}
-.estimator #wantReply{font:inherit;padding:0;border:none;text-decoration:underline;text-underline-offset:3px;min-height:auto;color:#102f3b}
+.estimator #sendEstimate{width:100%;margin-top:10px}
+.estimator #quoteFallback{max-width:740px;margin:20px auto}
+.estimator #openForm{margin-left:10px}
 .estimator #sendEstimate:disabled{background:#e8eee1;color:#405647;cursor:default}
 .estimator #sendStatus:not(:empty){margin-top:12px}
 .estimator #next{width:100%}
